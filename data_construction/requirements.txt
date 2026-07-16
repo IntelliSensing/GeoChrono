@@ -1,0 +1,8 @@
+# Extra dependencies for the data construction pipeline
+# (on top of the repository root requirements.txt)
+numpy
+opencv-python
+Pillow
+tqdm
+rasterio>=1.3        # geo-referencing: pixel <-> CRS coordinate projection over NAIP tifs
+openai               # OpenAI-compatible client for free-form NL answer generation (DashScope endpoint)

@@ -1,0 +1,7 @@
+__pycache__/
+*.pyc
+*.bak
+.DS_Store
+output/
+test/results/
+.ipynb_checkpoints/
