@@ -9,7 +9,7 @@
 </p>
 
 <p align="center">
-  <a href="https://arxiv.org/abs/xxxx.xxxxx"><img src="https://img.shields.io/badge/arXiv-Paper-b31b1b?logo=arxiv&logoColor=white" alt="arXiv"></a>
+  <a href="https://arxiv.org/abs/2607.15768"><img src="https://img.shields.io/badge/arXiv-2607.15768-b31b1b?logo=arxiv&logoColor=white" alt="arXiv"></a>
   <img src="https://img.shields.io/badge/ACM%20MM-2026-8A2BE2" alt="ACM MM 2026">
   <a href="https://huggingface.co/datasets/Davidup1/GeoChrono-Data"><img src="https://img.shields.io/badge/🤗%20Benchmark-ChronoBench-yellow" alt="ChronoBench"></a>
   <a href="https://huggingface.co/datasets/Davidup1/GeoChrono-Data"><img src="https://img.shields.io/badge/🤗%20SFT%20Data-ChronoInstruct-yellow" alt="ChronoInstruct"></a>
@@ -216,7 +216,16 @@ Pipeline components:
 
 ## 📚 Citation
 
-If you find ChronoBench, ChronoInstruct, or GeoChrono useful, please cite our paper *GeoChrono: Benchmarking and Rethinking Long-Term Temporal Understanding in Remote Sensing*. The BibTeX entry will be provided once the arXiv preprint is released — stay tuned.
+If you find ChronoBench, ChronoInstruct, or GeoChrono useful, please cite our paper:
+
+```bibtex
+@article{li2026geochrono,
+  title   = {GeoChrono: Benchmarking and Rethinking Long-Term Temporal Understanding in Remote Sensing},
+  author  = {Li, Yujie and Pan, Jiancheng and Wei, Zhiwei and Wang, Jiuniu and Peng, Mugen and Xu, Wenjia},
+  journal = {arXiv preprint arXiv:2607.15768},
+  year    = {2026}
+}
+```
 
 ## 📖 References and Acknowledgements
 
