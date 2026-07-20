@@ -14,6 +14,9 @@
   <a href="https://huggingface.co/datasets/Davidup1/GeoChrono-Data"><img src="https://img.shields.io/badge/🤗%20Benchmark-ChronoBench-yellow" alt="ChronoBench"></a>
   <a href="https://huggingface.co/datasets/Davidup1/GeoChrono-Data"><img src="https://img.shields.io/badge/🤗%20SFT%20Data-ChronoInstruct-yellow" alt="ChronoInstruct"></a>
   <a href="https://huggingface.co/Davidup1/GeoChrono"><img src="https://img.shields.io/badge/🤗%20Model-GeoChrono-yellow" alt="Model"></a>
+  <br>
+  <a href="https://modelscope.cn/datasets/Davidup1/GeoChrono-Data"><img src="https://img.shields.io/badge/ModelScope-GeoChrono--Data-624aff" alt="ModelScope Dataset"></a>
+  <a href="https://modelscope.cn/models/Davidup1/GeoChrono"><img src="https://img.shields.io/badge/ModelScope-GeoChrono-624aff" alt="ModelScope Model"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-Apache%202.0-blue" alt="License"></a>
 </p>
 
