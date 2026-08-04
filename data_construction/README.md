@@ -5,11 +5,29 @@
 This README documents the construction logic behind the released ChronoBench task JSONs, and how they map to the scripts in the following directories:
 
 - `perception/`
-- `memory/`
 - `relation_assessment/`
+- `memory/`
 - `Spatio-TemporalReasoning/`
 
 This document is organized according to the actual implementation of the current scripts, not just their comments. If a comment and the code disagree, the code's actual behavior is authoritative.
+
+### Naming
+
+The scripts, directories, and task JSONs carry the working names they were built under, which do not
+always match the names used in the paper — the `relation_assessment/` directory implements **L1
+Temporal Recognition**, and `Change_Speed_Substantial.json` is **CCME** (Class-Level Change Magnitude
+Estimation). Every section heading and mapping table below is therefore annotated with the level,
+abbreviation, and full sub-task name of the paper; see the
+[Task Reference](https://github.com/IntelliSensing/GeoChrono#task-reference) in the repository README
+for the complete table. **Nothing has been renamed** — the released files are exactly as originally
+published.
+
+| Directory | Level | Competency |
+|:---|:---:|:---|
+| `perception/` | **L0** | Land Cover Perception |
+| `relation_assessment/` | **L1** | Temporal Recognition |
+| `memory/` | **L2** | Long-Term Memory |
+| `Spatio-TemporalReasoning/` | **L3** | Spatio-Temporal Reasoning |
 
 ### Requirements
 
@@ -88,48 +106,50 @@ The Coordinate and HBB variants of a task usually share the same semantic logic 
 
 ## 4. Task-to-Script Mapping
 
-### 4.1 Perception
+### 4.1 L0 — Land Cover Perception
 
-| Task JSON | Metadata script | Final QA script |
-|---|---|---|
-| `Object_Classification_HBB_Box.json` | `perception/object_classification.py` | `perception/construct_object_classification_hbb_box.py` |
-| `Object_Classification_Coordinate.json` | `perception/object_classification_coordinate.py` | `perception/construct_object_classification_coordinate.py` |
+| Task JSON | Paper sub-task | Metadata script | Final QA script |
+|---|---|---|---|
+| `Object_Classification_HBB_Box.json` | **OP** — Object Perception | `perception/object_classification.py` | `perception/construct_object_classification_hbb_box.py` |
+| `Object_Classification_Coordinate.json` | **OP** — Object Perception | `perception/object_classification_coordinate.py` | `perception/construct_object_classification_coordinate.py` |
 
-### 4.2 Memory
+### 4.2 L1 — Temporal Recognition
 
-| Task JSON | Metadata script | Final QA script |
-|---|---|---|
-| `Object_Appear_Memory_HBB_Box.json` | `memory/object_change_retrieval_appearance_hbb_box.py` | `memory/construct_appear_from_box_metadata.py` |
-| `Object_Appear_Memory_Coordinate.json` | `memory/object_change_retrieval_appearance_point.py` | `memory/construct_appear_from_coordinate_metadata.py` |
-| `Object_Change_Memory_HBB_Box.json` | `memory/object_change_retrieval_change_hbb_box.py` | `memory/construct_change_from_box_metadata.py` |
-| `Object_Change_Memory_Coordinate.json` | `memory/object_change_retrieval_change_point.py` | `memory/construct_change_from_coordinate_metadata.py` |
-| `Object_History_Memory_HBB_Box.json` | `memory/object_history_hbb_box.py` | `memory/construct_history_from_box_metadata.py` |
-| `Object_History_Memory_Coordinate.json` | `memory/object_history_coordinate.py` | `memory/construct_history_from_coordinate_metadata.py` |
+| Task JSON | Paper sub-task | Metadata script | Final QA script |
+|---|---|---|---|
+| `Bi_Temporal_Class_Level_Change_Perception.json` | **BCC** — Bi-Temporal Class-Level Change Recognition | `relation_assessment/class_level_Bi_Temporal.py` | `relation_assessment/construct_from_metadata_bi_temporal.py` |
+| `Bi_Temporal_Class_Level_Change_Perception_Single.json` | **BCAC** — Bi-Temporal Class-Level Area Change Recognition | `relation_assessment/class_level_Bi_Temporal_Single.py` | `relation_assessment/construct_from_metadata_bi_temporal_single.py` |
+| `Long_Temporal_Class_Level_Change_Perception.json` | **LCC** — Long-Temporal Class-Level Change Recognition | `relation_assessment/class_level_Long_Temporal.py` | `relation_assessment/construct_from_metadata_long_temporal.py` |
+| `Temporal_Object_Level_Change_Perception_HBB_Box.json` | **BOC** — Bi-Temporal Object-Level Change Recognition | `relation_assessment/Object_Level_Change_Perception.py` | `relation_assessment/construct_from_metadata_object_hbb_box.py` |
+| `Temporal_Object_Level_Change_Perception_Geo_Coordinate.json` | **BOC** — Bi-Temporal Object-Level Change Recognition | `relation_assessment/Object_Level_Change_Perception_Coordinate.py` | `relation_assessment/construct_from_metadata_geo_point.py` |
 
-### 4.3 Relation Assessment
+### 4.3 L2 — Long-Term Memory
 
-| Task JSON | Metadata script | Final QA script |
-|---|---|---|
-| `Bi_Temporal_Class_Level_Change_Perception.json` | `relation_assessment/class_level_Bi_Temporal.py` | `relation_assessment/construct_from_metadata_bi_temporal.py` |
-| `Bi_Temporal_Class_Level_Change_Perception_Single.json` | `relation_assessment/class_level_Bi_Temporal_Single.py` | `relation_assessment/construct_from_metadata_bi_temporal_single.py` |
-| `Long_Temporal_Class_Level_Change_Perception.json` | `relation_assessment/class_level_Long_Temporal.py` | `relation_assessment/construct_from_metadata_long_temporal.py` |
-| `Temporal_Object_Level_Change_Perception_HBB_Box.json` | `relation_assessment/Object_Level_Change_Perception.py` | `relation_assessment/construct_from_metadata_object_hbb_box.py` |
-| `Temporal_Object_Level_Change_Perception_Geo_Coordinate.json` | `relation_assessment/Object_Level_Change_Perception_Coordinate.py` | `relation_assessment/construct_from_metadata_geo_point.py` |
+| Task JSON | Paper sub-task | Metadata script | Final QA script |
+|---|---|---|---|
+| `Object_Appear_Memory_HBB_Box.json` | **OAM** — Object Appear Memory | `memory/object_change_retrieval_appearance_hbb_box.py` | `memory/construct_appear_from_box_metadata.py` |
+| `Object_Appear_Memory_Coordinate.json` | **OAM** — Object Appear Memory | `memory/object_change_retrieval_appearance_point.py` | `memory/construct_appear_from_coordinate_metadata.py` |
+| `Object_Change_Memory_HBB_Box.json` | **OCM** — Object Change Memory | `memory/object_change_retrieval_change_hbb_box.py` | `memory/construct_change_from_box_metadata.py` |
+| `Object_Change_Memory_Coordinate.json` | **OCM** — Object Change Memory | `memory/object_change_retrieval_change_point.py` | `memory/construct_change_from_coordinate_metadata.py` |
+| `Object_History_Memory_HBB_Box.json` | **OHM** — Object History Memory | `memory/object_history_hbb_box.py` | `memory/construct_history_from_box_metadata.py` |
+| `Object_History_Memory_Coordinate.json` | **OHM** — Object History Memory | `memory/object_history_coordinate.py` | `memory/construct_history_from_coordinate_metadata.py` |
 
-### 4.4 Spatio-Temporal Reasoning
+### 4.4 L3 — Spatio-Temporal Reasoning
 
-| Task JSON | Metadata script | Final QA script |
-|---|---|---|
-| `Change_Speed_Substantial.json` | `Spatio-TemporalReasoning/speed_sustantial.py` | `Spatio-TemporalReasoning/construct_speed_substantial_from_metadata.py` |
-| `Region_Comparison_HBB_Box.json` | `filter_building_cluster.py` + `process_building_cluster_metadata.py` + `filter_vegetation_cluster.py` + `process_vegetation_cluster_metadata.py` | `construct_comparison_from_metadata.py` |
-| `Object_Development_Comparison_HBB_Box.json` | `object_development_comparison_time.py` | `construct_object_development_comparison_time_from_metadata.py` |
-| `Object_Development_Comparison_Coordinate.json` | `object_development_comparison_time_coordinate.py` | `construct_object_development_comparison_time_coordinate_from_metadata.py` |
-| `Cross_View_Object_Development_Comparison_HBB_Box.json` | reuses `object_development_comparison_time_metadata.json` | `construct_cross_view_object_development_comparison_from_metadata.py` |
-| `Cross_View_Object_Development_Comparison_Coordinate.json` | reuses `object_development_comparison_time_coordinate_metadata.json` | `construct_cross_view_object_development_comparison_coordinate_from_metadata.py` |
+| Task JSON | Paper sub-task | Metadata script | Final QA script |
+|---|---|---|---|
+| `Change_Speed_Substantial.json` | **CCME** — Class-Level Change Magnitude Estimation | `Spatio-TemporalReasoning/speed_sustantial.py` | `Spatio-TemporalReasoning/construct_speed_substantial_from_metadata.py` |
+| `Region_Comparison_HBB_Box.json` | **RDC** — Region Development Comparison | `filter_building_cluster.py` + `process_building_cluster_metadata.py` + `filter_vegetation_cluster.py` + `process_vegetation_cluster_metadata.py` | `construct_comparison_from_metadata.py` |
+| `Object_Development_Comparison_HBB_Box.json` | **OCO** — Object Construction Ordering | `object_development_comparison_time.py` | `construct_object_development_comparison_time_from_metadata.py` |
+| `Object_Development_Comparison_Coordinate.json` | **OCO** — Object Construction Ordering | `object_development_comparison_time_coordinate.py` | `construct_object_development_comparison_time_coordinate_from_metadata.py` |
+| `Cross_View_Object_Development_Comparison_HBB_Box.json` | **CSOCO** — Cross-Sequence Object Construction Ordering | reuses `object_development_comparison_time_metadata.json` | `construct_cross_view_object_development_comparison_from_metadata.py` |
+| `Cross_View_Object_Development_Comparison_Coordinate.json` | **CSOCO** — Cross-Sequence Object Construction Ordering | reuses `object_development_comparison_time_coordinate_metadata.json` | `construct_cross_view_object_development_comparison_coordinate_from_metadata.py` |
 
-## 5. Perception
+## 5. L0 — Land Cover Perception
 
-### 5.1 `Object_Classification_HBB_Box`
+*Scripts in `perception/`.*
+
+### 5.1 `Object_Classification_HBB_Box` — OP · Object Perception (HBB Box)
 
 Goal: given a bounding box, identify the land-cover type of that region at time `time_1`.
 
@@ -162,7 +182,7 @@ for each metadata object:
     output HBB_Box in pixel coordinates
 ```
 
-### 5.2 `Object_Classification_Coordinate`
+### 5.2 `Object_Classification_Coordinate` — OP · Object Perception (Geo Coordinate)
 
 Goal: given a geographic coordinate, identify the land-cover type of the corresponding region at time `time_1`.
 
@@ -191,9 +211,186 @@ for each metadata point:
     output point = [row, col]
 ```
 
-## 6. Memory
+## 6. L1 — Temporal Recognition
 
-### 6.1 `Object_Appear_Memory_HBB_Box`
+*Scripts in `relation_assessment/`.*
+
+### 6.1 `Bi_Temporal_Class_Level_Change_Perception` — BCC · Bi-Temporal Class-Level Change Recognition (Image)
+
+Goal: given a land-cover class, ask which transition types it underwent between two time points.
+
+#### Metadata construction pseudocode
+
+```text
+for each intermediate mask:
+    count pixels of every exact change code src->dst
+
+    for each code:
+        threshold =
+            10000 if both ends are in {vegetation, non-vegetated surface}
+            1000 if either end is in {water, buildings, playground}
+
+        if count < threshold:
+            mark both involved labels as invalid
+        else:
+            temporarily keep edge src -> dst
+
+    delete every kept edge whose src or dst is in invalid_labels
+    output land_cover_change[src_name] = sorted list of dst_names
+```
+
+#### Final QA construction pseudocode
+
+```text
+for each source class in metadata:
+    prompt asks what changes this class underwent between time_0 and time_1
+    options = all "source to target" transitions except self-transition
+    ground truth = all valid destination classes of this source
+```
+
+### 6.2 `Bi_Temporal_Class_Level_Change_Perception_Single` — BCAC · Bi-Temporal Class-Level Area Change Recognition (Image)
+
+Goal: given a land-cover class, ask whether its area expanded or reduced between two time points.
+
+#### Metadata construction pseudocode
+
+```text
+for each intermediate mask:
+    src_idx = mask // 10
+    dst_idx = mask % 10
+
+    for each class c:
+        orig_count = number of pixels with src_idx == c
+        target_count = number of pixels with dst_idx == c
+        delta = target_count - orig_count
+
+        threshold =
+            30000 for vegetation / non-vegetated surface
+            20000 for buildings
+            1000 for water / playground
+
+        if abs(delta) <= threshold:
+            skip this class
+        else if delta > 0:
+            land_cover_change[c] = expand
+        else:
+            land_cover_change[c] = reduce
+```
+
+#### Final QA construction pseudocode
+
+```text
+for each kept class:
+    prompt asks whether the area expanded or reduced
+    options = [Expanded, Reduced]
+    ground truth = Expanded if delta > 0 else Reduced
+```
+
+### 6.3 `Long_Temporal_Class_Level_Change_Perception` — LCC · Long-Temporal Class-Level Change Recognition (Image)
+
+Goal: given a land-cover class, ask which transitions it underwent over the entire long-term period.
+
+#### Metadata construction pseudocode
+
+```text
+for each tile:
+    total_mask = longest-span mask
+    aggregate exact change-code counts over all intermediate masks
+
+    for each aggregated pair src->dst:
+        threshold =
+            20000 if both ends are in {vegetation, non-vegetated surface}
+            2000 if either end is in {water, buildings, playground}
+
+        if total_pixels <= threshold:
+            mark src as invalid_src
+        else:
+            keep edge src -> dst
+
+    delete every invalid source class entirely
+    save one record keyed by total time range
+```
+
+#### Final QA construction pseudocode
+
+```text
+for each source class in long-term metadata:
+    prompt asks what changes this class underwent from total time_0 to total time_1
+    options = all "source to target" transitions except self-transition
+    ground truth = all valid destination classes of this source
+```
+
+### 6.4 `Temporal_Object_Level_Change_Perception_HBB_Box` — BOC · Bi-Temporal Object-Level Change Recognition (HBB Box)
+
+Goal: given a bounding box, ask which changes occurred within the original object region inside the box.
+
+#### Metadata construction pseudocode
+
+```text
+for each intermediate mask:
+    for each source class src_id:
+        binary = valid change pixels whose source is src_id
+        connected components on binary
+
+        for each component:
+            require all valid pixels inside its bbox to share the same source class
+            require fill_ratio >= 0.8
+            if src_id in {vegetation, non-vegetated surface}:
+                require bbox area >= 5000
+            keep bbox
+
+    for each kept bbox:
+        read valid pixels inside bbox with source == bbox.source_class
+        collect all distinct destination classes
+        store bbox + destination-class list
+```
+
+#### Final QA construction pseudocode
+
+```text
+for each bbox region:
+    prompt asks what transitions occurred inside this region
+    options = all "source to target" transitions except self-transition
+    ground truth = all destination classes present in this bbox
+```
+
+### 6.5 `Temporal_Object_Level_Change_Perception_Geo_Coordinate` — BOC · Bi-Temporal Object-Level Change Recognition (Geo Coordinate)
+
+Goal: same as above, except the target is specified by a coordinate.
+
+#### Metadata construction pseudocode
+
+```text
+for each intermediate mask:
+    for each source class src_id:
+        connected components on valid pixels whose source is src_id
+
+        for each component:
+            area threshold:
+                21000 for vegetation / non-vegetated surface
+                2000 for water
+                1500 for buildings / playground
+            collect all distinct destination classes
+            choose the most interior pixel by distanceTransform
+            require edge distance >= 80 pixels
+            project pixel to geo coordinate using the time_0 tif
+            store point + destination-class list
+```
+
+#### Final QA construction pseudocode
+
+```text
+for each point region:
+    prompt includes CRS + image bounds + geo coordinate
+    options = all "source to target" transitions except self-transition
+    ground truth = all destination classes present around this point region
+```
+
+## 7. L2 — Long-Term Memory
+
+*Scripts in `memory/`.*
+
+### 7.1 `Object_Appear_Memory_HBB_Box` — OAM · Object Appear Memory (HBB Box)
 
 Goal: given a target box at the current time, ask in which time interval its current continuous presence began.
 
@@ -233,7 +430,7 @@ for each kept object:
     output HBB_Box
 ```
 
-### 6.2 `Object_Appear_Memory_Coordinate`
+### 7.2 `Object_Appear_Memory_Coordinate` — OAM · Object Appear Memory (Geo Coordinate)
 
 Goal: same as above, except the target is specified by a coordinate.
 
@@ -257,7 +454,7 @@ for each kept point:
     output point = [row, col]
 ```
 
-### 6.3 `Object_Change_Memory_HBB_Box`
+### 7.3 `Object_Change_Memory_HBB_Box` — OCM · Object Change Memory (HBB Box)
 
 Goal: given the box of an original object at the current time, ask when it changed into a different land cover.
 
@@ -305,7 +502,7 @@ for each metadata record:
         origin_interval[0] if case == no_prior_change
 ```
 
-### 6.4 `Object_Change_Memory_Coordinate`
+### 7.4 `Object_Change_Memory_Coordinate` — OCM · Object Change Memory (Geo Coordinate)
 
 Goal: same as above, except the target is specified by a coordinate.
 
@@ -330,7 +527,7 @@ for each metadata point:
     output point = [center_row, center_col]
 ```
 
-### 6.5 `Object_History_Memory_HBB_Box`
+### 7.5 `Object_History_Memory_HBB_Box` — OHM · Object History Memory (HBB Box)
 
 Goal: given a target box, output the ordered land-cover history of that region from the beginning of the sequence to the current time.
 
@@ -385,7 +582,7 @@ for each metadata record:
     ground_truth_option = ordered letters following that sequence
 ```
 
-### 6.6 `Object_History_Memory_Coordinate`
+### 7.6 `Object_History_Memory_Coordinate` — OHM · Object History Memory (Geo Coordinate)
 
 Goal: same as above, except the target is specified by a coordinate.
 
@@ -409,182 +606,11 @@ for each metadata point:
     output point = [center_row, center_col]
 ```
 
-## 7. Relation Assessment
+## 8. L3 — Spatio-Temporal Reasoning
 
-### 7.1 `Bi_Temporal_Class_Level_Change_Perception`
+*Scripts in `Spatio-TemporalReasoning/`.*
 
-Goal: given a land-cover class, ask which transition types it underwent between two time points.
-
-#### Metadata construction pseudocode
-
-```text
-for each intermediate mask:
-    count pixels of every exact change code src->dst
-
-    for each code:
-        threshold =
-            10000 if both ends are in {vegetation, non-vegetated surface}
-            1000 if either end is in {water, buildings, playground}
-
-        if count < threshold:
-            mark both involved labels as invalid
-        else:
-            temporarily keep edge src -> dst
-
-    delete every kept edge whose src or dst is in invalid_labels
-    output land_cover_change[src_name] = sorted list of dst_names
-```
-
-#### Final QA construction pseudocode
-
-```text
-for each source class in metadata:
-    prompt asks what changes this class underwent between time_0 and time_1
-    options = all "source to target" transitions except self-transition
-    ground truth = all valid destination classes of this source
-```
-
-### 7.2 `Bi_Temporal_Class_Level_Change_Perception_Single`
-
-Goal: given a land-cover class, ask whether its area expanded or reduced between two time points.
-
-#### Metadata construction pseudocode
-
-```text
-for each intermediate mask:
-    src_idx = mask // 10
-    dst_idx = mask % 10
-
-    for each class c:
-        orig_count = number of pixels with src_idx == c
-        target_count = number of pixels with dst_idx == c
-        delta = target_count - orig_count
-
-        threshold =
-            30000 for vegetation / non-vegetated surface
-            20000 for buildings
-            1000 for water / playground
-
-        if abs(delta) <= threshold:
-            skip this class
-        else if delta > 0:
-            land_cover_change[c] = expand
-        else:
-            land_cover_change[c] = reduce
-```
-
-#### Final QA construction pseudocode
-
-```text
-for each kept class:
-    prompt asks whether the area expanded or reduced
-    options = [Expanded, Reduced]
-    ground truth = Expanded if delta > 0 else Reduced
-```
-
-### 7.3 `Long_Temporal_Class_Level_Change_Perception`
-
-Goal: given a land-cover class, ask which transitions it underwent over the entire long-term period.
-
-#### Metadata construction pseudocode
-
-```text
-for each tile:
-    total_mask = longest-span mask
-    aggregate exact change-code counts over all intermediate masks
-
-    for each aggregated pair src->dst:
-        threshold =
-            20000 if both ends are in {vegetation, non-vegetated surface}
-            2000 if either end is in {water, buildings, playground}
-
-        if total_pixels <= threshold:
-            mark src as invalid_src
-        else:
-            keep edge src -> dst
-
-    delete every invalid source class entirely
-    save one record keyed by total time range
-```
-
-#### Final QA construction pseudocode
-
-```text
-for each source class in long-term metadata:
-    prompt asks what changes this class underwent from total time_0 to total time_1
-    options = all "source to target" transitions except self-transition
-    ground truth = all valid destination classes of this source
-```
-
-### 7.4 `Temporal_Object_Level_Change_Perception_HBB_Box`
-
-Goal: given a bounding box, ask which changes occurred within the original object region inside the box.
-
-#### Metadata construction pseudocode
-
-```text
-for each intermediate mask:
-    for each source class src_id:
-        binary = valid change pixels whose source is src_id
-        connected components on binary
-
-        for each component:
-            require all valid pixels inside its bbox to share the same source class
-            require fill_ratio >= 0.8
-            if src_id in {vegetation, non-vegetated surface}:
-                require bbox area >= 5000
-            keep bbox
-
-    for each kept bbox:
-        read valid pixels inside bbox with source == bbox.source_class
-        collect all distinct destination classes
-        store bbox + destination-class list
-```
-
-#### Final QA construction pseudocode
-
-```text
-for each bbox region:
-    prompt asks what transitions occurred inside this region
-    options = all "source to target" transitions except self-transition
-    ground truth = all destination classes present in this bbox
-```
-
-### 7.5 `Temporal_Object_Level_Change_Perception_Geo_Coordinate`
-
-Goal: same as above, except the target is specified by a coordinate.
-
-#### Metadata construction pseudocode
-
-```text
-for each intermediate mask:
-    for each source class src_id:
-        connected components on valid pixels whose source is src_id
-
-        for each component:
-            area threshold:
-                21000 for vegetation / non-vegetated surface
-                2000 for water
-                1500 for buildings / playground
-            collect all distinct destination classes
-            choose the most interior pixel by distanceTransform
-            require edge distance >= 80 pixels
-            project pixel to geo coordinate using the time_0 tif
-            store point + destination-class list
-```
-
-#### Final QA construction pseudocode
-
-```text
-for each point region:
-    prompt includes CRS + image bounds + geo coordinate
-    options = all "source to target" transitions except self-transition
-    ground truth = all destination classes present around this point region
-```
-
-## 8. Spatio-Temporal Reasoning
-
-### 8.1 `Change_Speed_Substantial`
+### 8.1 `Change_Speed_Substantial` — CCME · Class-Level Change Magnitude Estimation (Image)
 
 Goal: ask in which time interval a given land-cover class changed most dramatically.
 
@@ -621,7 +647,7 @@ for each class with a valid best interval:
 
 Note: this task measures the amount of change *flowing out of* the source class, not which target class the change ends up in.
 
-### 8.2 `Region_Comparison_HBB_Box`
+### 8.2 `Region_Comparison_HBB_Box` — RDC · Region Development Comparison (HBB Box)
 
 Goal: given 4 regions, ask which one is the most "developed".
 
@@ -687,7 +713,7 @@ In other words, "development" in the current implementation is operationalized a
 - first mix a set of building/playground-style regions with non-building regions
 - then take the building/playground region with the highest fill_ratio as the correct answer
 
-### 8.3 `Object_Development_Comparison_HBB_Box`
+### 8.3 `Object_Development_Comparison_HBB_Box` — OCO · Object Construction Ordering (HBB Box)
 
 Goal: compare two objects within the same tile and ask which was built earlier.
 
@@ -728,7 +754,7 @@ for each tile metadata record:
         output two HBB boxes
 ```
 
-### 8.4 `Object_Development_Comparison_Coordinate`
+### 8.4 `Object_Development_Comparison_Coordinate` — OCO · Object Construction Ordering (Geo Coordinate)
 
 Goal: same as above, except the objects are specified by coordinates.
 
@@ -751,7 +777,7 @@ for each valid pair in the same tile:
     output point_1 and point_2 as pixel coordinates
 ```
 
-### 8.5 `Cross_View_Object_Development_Comparison_HBB_Box`
+### 8.5 `Cross_View_Object_Development_Comparison_HBB_Box` — CSOCO · Cross-Sequence Object Construction Ordering (HBB Box)
 
 Goal: compare two objects across different tiles and ask which was built earlier.
 
@@ -788,7 +814,7 @@ for each base object not in used:
     output two image sequences + two HBB boxes
 ```
 
-### 8.6 `Cross_View_Object_Development_Comparison_Coordinate`
+### 8.6 `Cross_View_Object_Development_Comparison_Coordinate` — CSOCO · Cross-Sequence Object Construction Ordering (Geo Coordinate)
 
 Goal: same as above, except the objects are specified by coordinates.
 
@@ -822,19 +848,19 @@ for each successful pair:
 
 The thresholds most worth remembering in the current code:
 
-- Perception object extraction:
+- **L0** (`perception/`) object extraction — OP:
   - `vegetation / non-vegetated surface >= 10000`
   - `water / buildings / playground >= 2000`
   - `bbox fill ratio >= 0.85`
-- Memory appearance/change/history object extraction:
+- **L1** (`relation_assessment/`) object HBB fill ratio — BOC: `>= 0.8`
+- **L1** object coordinate edge distance — BOC: `>= 80 pixels`
+- **L2** (`memory/`) appearance / change / history object extraction — OAM, OCM, OHM:
   - `vegetation / non-vegetated surface >= 10000`
   - `water / buildings / playground >= 1000`
-- Memory appearance coverage: `>= 0.95`
-- Memory history purity condition: `other_area <= 0.1 * main_area`
-- Relation object HBB fill ratio: `>= 0.8`
-- Relation object coordinate edge distance: `>= 80 pixels`
-- Object development overlap: `>= 0.9`
-- Cross-view filtering:
+- **L2** appearance coverage — OAM: `>= 0.95`
+- **L2** history purity condition — OHM: `other_area <= 0.1 * main_area`
+- **L3** object development overlap — OCO: `>= 0.9`
+- **L3** cross-sequence filtering — CSOCO:
   - `building >= 3000`
   - `playground >= 2000`
 

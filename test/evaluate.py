@@ -12,7 +12,8 @@ from tqdm import tqdm
 
 from config import (
     MODEL_CONFIGS, DEFAULT_MODEL, BENCHMARK_FILES, TASK_CATEGORIES,
-    OUTPUT_DIR, PROGRESS_UPDATE_FREQ, SAVE_PREDICTIONS
+    OUTPUT_DIR, PROGRESS_UPDATE_FREQ, SAVE_PREDICTIONS,
+    CATEGORY_TO_LEVEL, describe_task
 )
 from data_loader import load_task_samples, Sample
 from metrics import MetricsCalculator, format_realtime_progress
@@ -92,12 +93,37 @@ def save_results(
     model_name: str,
     args: argparse.Namespace
 ) -> None:
-    """Save evaluation results to files."""
-    # Save predictions
+    """
+    Save evaluation results to files.
+
+    Every task and category written to disk is annotated with its position in
+    the four-level cognitive hierarchy of the paper, so that `by_category` reads
+    directly against the LCP / TR / LTM / STR columns of the reported results
+    table and `by_task` identifies each sub-task by its abbreviation.
+    """
+    # Save predictions, annotated with the taxonomy of each task
+    annotated_predictions = []
+    for pred in predictions:
+        info = describe_task(pred.get("task_name", ""))
+        annotated_predictions.append({
+            **pred,
+            "level": info.get("level"),
+            "level_name": info.get("competency"),
+            "task_abbr": info.get("abbr"),
+            "task_full_name": info.get("name"),
+        })
+
     predictions_path = os.path.join(output_dir, "predictions.json")
     with open(predictions_path, 'w', encoding='utf-8') as f:
-        json.dump(predictions, f, ensure_ascii=False, indent=2)
+        json.dump(annotated_predictions, f, ensure_ascii=False, indent=2)
     print(f"\nPredictions saved to: {predictions_path}")
+
+    # Per-category results, prefixed with the competency level of the paper
+    by_category = {
+        category: {**CATEGORY_TO_LEVEL.get(category, {}), **category_metrics}
+        for category, category_metrics
+        in metrics_calculator.get_category_metrics(TASK_CATEGORIES).items()
+    }
 
     # Save metrics
     metrics_data = {
@@ -105,9 +131,10 @@ def save_results(
         "timestamp": datetime.now().isoformat(),
         "args": vars(args),
         "overall": metrics_calculator.get_overall_metrics(),
-        "by_category": metrics_calculator.get_category_metrics(TASK_CATEGORIES),
+        "by_category": by_category,
         "by_task": {
             task_name: {
+                **describe_task(task_name),
                 "total": m.total,
                 "correct": m.correct,
                 "accuracy": m.accuracy,

@@ -33,9 +33,10 @@ Earth's surface undergoes continuous long-term transformation, yet existing inte
 
 ## 📢 News
 
+- **[2026/08]** 🗂️ **Added a task reference mapping the benchmark files to the sub-task names of the paper.** The task files carry the working names they were built under (e.g. `Change_Speed_Substantial.json` is **CCME**), which are not self-explanatory, so the mapping is now documented here and written into every evaluation result file. **This is additive only — no file, name, or QA pair changed, and existing downloads, scripts, and results stay valid.** See [🗂️ Task Reference](#task-reference).
 - **[2026/07]** 🔥🔥🔥 GeoChrono is accepted at **ACM MM 2026**!
-- **[2026/07]** 🎉 ChronoBench & ChronoInstruct released on [Hugging Face](https://huggingface.co/datasets/Davidup1/GeoChrono-Data)!
-- **[2026/07]** 🎉 GeoChrono model weights (LoRA + TempEnc) released on [Hugging Face](https://huggingface.co/Davidup1/GeoChrono)!
+- **[2026/07]** 🎉 ChronoBench & ChronoInstruct released on [Hugging Face](https://huggingface.co/datasets/Davidup1/GeoChrono-Data) and [ModelScope](https://modelscope.cn/datasets/Davidup1/GeoChrono-Data)!
+- **[2026/07]** 🎉 GeoChrono model weights (LoRA + TempEnc) released on [Hugging Face](https://huggingface.co/Davidup1/GeoChrono) and [ModelScope](https://modelscope.cn/models/Davidup1/GeoChrono)!
 - **[2026/07]** 🎉 Code for benchmark construction, evaluation, and training is open-sourced in this repository.
 
 ## 🌟 Overview
@@ -60,6 +61,61 @@ GeoChrono leverages the physical prior that each geographic parcel remains spati
 <p align="center">
   <img src="assets/framework.png" width="90%">
 </p>
+
+<a id="task-reference"></a>
+
+## 🗂️ Task Reference
+
+The benchmark files kept the working names they were built under, so a few of them do not
+reveal which sub-task of the paper they implement — `Change_Speed_Substantial.json` is
+**CCME**, and `Bi_Temporal_Class_Level_Change_Perception.json` / `..._Single.json` are two
+*different* sub-tasks (**BCC**, multiple choice, and **BCAC**, single choice). The table
+below is the authoritative mapping; the same information is emitted into every evaluation
+result file, so `metrics.json` can be read straight against the results table of the paper.
+
+> **Nothing was renamed.** File names, data, and metrics are exactly as originally released.
+> If you downloaded ChronoBench or ChronoInstruct before, there is nothing to re-download and
+> nothing to change in your scripts.
+
+<details open>
+<summary><b>19 benchmark files → 12 sub-tasks → 4 competency levels</b></summary>
+
+<br>
+
+| Level | Abbr. | Sub-task (paper) | Localization | Format | # QA | Benchmark file |
+|:---:|:---:|:---|:---|:---|---:|:---|
+| **L0** | OP | Object Perception | Geo Coordinate | Single Choice | 665 | `Object_Classification_Coordinate.json` |
+| **L0** | OP | Object Perception | HBB Box | Single Choice | 665 | `Object_Classification_HBB_Box.json` |
+| **L1** | BCAC | Bi-Temporal Class-Level Area Change Recognition | Image | Single Choice | 3,914 | `Bi_Temporal_Class_Level_Change_Perception_Single.json` |
+| **L1** | BCC | Bi-Temporal Class-Level Change Recognition | Image | Multiple Choice | 1,314 | `Bi_Temporal_Class_Level_Change_Perception.json` |
+| **L1** | BOC | Bi-Temporal Object-Level Change Recognition | Geo Coordinate | Multiple Choice | 1,795 | `Temporal_Object_Level_Change_Perception_Geo_Coordinate.json` |
+| **L1** | BOC | Bi-Temporal Object-Level Change Recognition | HBB Box | Multiple Choice | 1,835 | `Temporal_Object_Level_Change_Perception_HBB_Box.json` |
+| **L1** | LCC | Long-Temporal Class-Level Change Recognition | Image | Multiple Choice | 737 | `Long_Temporal_Class_Level_Change_Perception.json` |
+| **L2** | OAM | Object Appear Memory | Geo Coordinate | Single Choice | 1,103 | `Object_Appear_Memory_Coordinate.json` |
+| **L2** | OAM | Object Appear Memory | HBB Box | Single Choice | 1,103 | `Object_Appear_Memory_HBB_Box.json` |
+| **L2** | OCM | Object Change Memory | Geo Coordinate | Single Choice | 755 | `Object_Change_Memory_Coordinate.json` |
+| **L2** | OCM | Object Change Memory | HBB Box | Single Choice | 755 | `Object_Change_Memory_HBB_Box.json` |
+| **L2** | OHM | Object History Memory | Geo Coordinate | Ordered Sequence | 440 | `Object_History_Memory_Coordinate.json` |
+| **L2** | OHM | Object History Memory | HBB Box | Ordered Sequence | 440 | `Object_History_Memory_HBB_Box.json` |
+| **L3** | CCME | Class-Level Change Magnitude Estimation | Image | Single Choice | 615 | `Change_Speed_Substantial.json` |
+| **L3** | CSOCO | Cross-Sequence Object Construction Ordering | Geo Coordinate | Single Choice | 206 | `Cross_View_Object_Development_Comparison_Coordinate.json` |
+| **L3** | CSOCO | Cross-Sequence Object Construction Ordering | HBB Box | Single Choice | 204 | `Cross_View_Object_Development_Comparison_HBB_Box.json` |
+| **L3** | OCO | Object Construction Ordering | Geo Coordinate | Single Choice | 483 | `Object_Development_Comparison_Coordinate.json` |
+| **L3** | OCO | Object Construction Ordering | HBB Box | Single Choice | 483 | `Object_Development_Comparison_HBB_Box.json` |
+| **L3** | RDC | Region Development Comparison | HBB Box | Single Choice | 177 | `Region_Comparison_HBB_Box.json` |
+
+</details>
+
+**Competency levels** — the `by_category` keys of `metrics.json` map to the results columns as:
+
+| `by_category` key | Level | Competency | Results column |
+|:---|:---:|:---|:---:|
+| `Perception` | **L0** | Land Cover Perception | **LCP** |
+| `Relation_Assessment` | **L1** | Temporal Recognition | **TR** |
+| `Memory` | **L2** | Long-Term Memory | **LTM** |
+| `Spatio_Temporal_Reasoning` | **L3** | Spatio-Temporal Reasoning | **STR** |
+
+Level shares of the benchmark: L0 7.5%, L1 54.2%, L2 26.0%, L3 12.3% (17,689 QA pairs in total).
 
 ## 📁 Repository Structure
 
@@ -157,6 +213,22 @@ bash run_eval.sh -m internvl3_5-8b -t "Object_Classification_HBB_Box.json" -n 5
 ```
 
 All images are fed at a fixed 1024×1024 resolution with year-labeled interleaved prompting (`2005: <image> ...`). Results (per-task accuracy + level-wise aggregation) are written to `test/results/`.
+
+Each entry in `metrics.json` and `predictions.json` is annotated with the taxonomy of the paper, so results can be reported without consulting [🗂️ Task Reference](#task-reference) by hand:
+
+```jsonc
+"by_category": {
+  "Memory": { "level": "L2", "competency": "Long-Term Memory", "abbr": "LTM",
+              "total": 4596, "accuracy": 0.681, ... }        // -> the LTM column
+},
+"by_task": {
+  "Change_Speed_Substantial.json": { "level": "L3", "abbr": "CCME",
+      "name": "Class-Level Change Magnitude Estimation",
+      "modality": "Image", "format": "Single Choice", "accuracy": 0.729, ... }
+}
+```
+
+These fields are purely additive: keys, metric definitions, and numbers are unchanged, so result files produced by earlier versions remain directly comparable.
 
 ### GeoChrono
 

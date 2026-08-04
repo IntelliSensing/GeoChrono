@@ -204,6 +204,100 @@ ORDERED_SEQUENCE_TASKS = [
 ]
 
 # ============================================================================
+# Paper Taxonomy
+# ============================================================================
+#
+# The task category and file names above are the working names used while the
+# benchmark was built, and are kept as-is so that released downloads and
+# existing scripts keep working. The mapping below relates them to the
+# four-level cognitive hierarchy of the paper, so that evaluation outputs can be
+# read against the reported results table without consulting the paper.
+
+# Task category -> competency level of the paper
+CATEGORY_TO_LEVEL = {
+    "Perception":                {"level": "L0", "competency": "Land Cover Perception",     "abbr": "LCP"},
+    "Relation_Assessment":       {"level": "L1", "competency": "Temporal Recognition",      "abbr": "TR"},
+    "Memory":                    {"level": "L2", "competency": "Long-Term Memory",          "abbr": "LTM"},
+    "Spatio_Temporal_Reasoning": {"level": "L3", "competency": "Spatio-Temporal Reasoning", "abbr": "STR"},
+}
+
+# Benchmark file -> sub-task of the paper (Sec. 3.1)
+TASK_TAXONOMY = {
+    # L0 - Land Cover Perception
+    "Object_Classification_Coordinate.json":
+        {"level": "L0", "abbr": "OP", "name": "Object Perception", "modality": "Geo Coordinate"},
+    "Object_Classification_HBB_Box.json":
+        {"level": "L0", "abbr": "OP", "name": "Object Perception", "modality": "HBB Box"},
+
+    # L1 - Temporal Recognition
+    "Bi_Temporal_Class_Level_Change_Perception.json":
+        {"level": "L1", "abbr": "BCC", "name": "Bi-Temporal Class-Level Change Recognition", "modality": "Image"},
+    "Bi_Temporal_Class_Level_Change_Perception_Single.json":
+        {"level": "L1", "abbr": "BCAC", "name": "Bi-Temporal Class-Level Area Change Recognition", "modality": "Image"},
+    "Long_Temporal_Class_Level_Change_Perception.json":
+        {"level": "L1", "abbr": "LCC", "name": "Long-Temporal Class-Level Change Recognition", "modality": "Image"},
+    "Temporal_Object_Level_Change_Perception_Geo_Coordinate.json":
+        {"level": "L1", "abbr": "BOC", "name": "Bi-Temporal Object-Level Change Recognition", "modality": "Geo Coordinate"},
+    "Temporal_Object_Level_Change_Perception_HBB_Box.json":
+        {"level": "L1", "abbr": "BOC", "name": "Bi-Temporal Object-Level Change Recognition", "modality": "HBB Box"},
+
+    # L2 - Long-Term Memory
+    "Object_Appear_Memory_Coordinate.json":
+        {"level": "L2", "abbr": "OAM", "name": "Object Appear Memory", "modality": "Geo Coordinate"},
+    "Object_Appear_Memory_HBB_Box.json":
+        {"level": "L2", "abbr": "OAM", "name": "Object Appear Memory", "modality": "HBB Box"},
+    "Object_Change_Memory_Coordinate.json":
+        {"level": "L2", "abbr": "OCM", "name": "Object Change Memory", "modality": "Geo Coordinate"},
+    "Object_Change_Memory_HBB_Box.json":
+        {"level": "L2", "abbr": "OCM", "name": "Object Change Memory", "modality": "HBB Box"},
+    "Object_History_Memory_Coordinate.json":
+        {"level": "L2", "abbr": "OHM", "name": "Object History Memory", "modality": "Geo Coordinate"},
+    "Object_History_Memory_HBB_Box.json":
+        {"level": "L2", "abbr": "OHM", "name": "Object History Memory", "modality": "HBB Box"},
+
+    # L3 - Spatio-Temporal Reasoning
+    "Object_Development_Comparison_Coordinate.json":
+        {"level": "L3", "abbr": "OCO", "name": "Object Construction Ordering", "modality": "Geo Coordinate"},
+    "Object_Development_Comparison_HBB_Box.json":
+        {"level": "L3", "abbr": "OCO", "name": "Object Construction Ordering", "modality": "HBB Box"},
+    "Cross_View_Object_Development_Comparison_Coordinate.json":
+        {"level": "L3", "abbr": "CSOCO", "name": "Cross-Sequence Object Construction Ordering", "modality": "Geo Coordinate"},
+    "Cross_View_Object_Development_Comparison_HBB_Box.json":
+        {"level": "L3", "abbr": "CSOCO", "name": "Cross-Sequence Object Construction Ordering", "modality": "HBB Box"},
+    "Region_Comparison_HBB_Box.json":
+        {"level": "L3", "abbr": "RDC", "name": "Region Development Comparison", "modality": "HBB Box"},
+    "Change_Speed_Substantial.json":
+        {"level": "L3", "abbr": "CCME", "name": "Class-Level Change Magnitude Estimation", "modality": "Image"},
+}
+
+
+# Level code -> competency, for lookups by "L0".."L3"
+LEVEL_BY_CODE = {v["level"]: v for v in CATEGORY_TO_LEVEL.values()}
+
+
+def describe_task(task_file: str) -> dict:
+    """
+    Return the paper taxonomy of a benchmark file.
+
+    Adds the answer format derived from the task lists above, so that a single
+    call yields everything needed to identify a task in the paper:
+    level, abbreviation, full sub-task name, localization modality, and format.
+    """
+    info = dict(TASK_TAXONOMY.get(task_file, {}))
+    if not info:
+        return info
+
+    if task_file in ORDERED_SEQUENCE_TASKS:
+        info["format"] = "Ordered Sequence"
+    elif task_file in MULTIPLE_CHOICE_TASKS:
+        info["format"] = "Multiple Choice"
+    else:
+        info["format"] = "Single Choice"
+
+    info["competency"] = LEVEL_BY_CODE[info["level"]]["competency"]
+    return info
+
+# ============================================================================
 # Evaluation Settings
 # ============================================================================
 
