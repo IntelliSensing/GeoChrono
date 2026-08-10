@@ -154,9 +154,13 @@ error ±0.11). Two known sources of drift:
   turn, plus whatever generic system message the backend adds. This one is
   avoidable — see below.
 
-Report which path produced a number when publishing results. **To reproduce the
-paper on Qwen3-VL, use [`test/`](https://github.com/IntelliSensing/GeoChrono/tree/main/test)**
-— see *Where the instructions live* for why that backend cannot be bit-exact here.
+Report which path produced a number when publishing results.
+
+For **Qwen3-VL** we recommend the [`test/`](https://github.com/IntelliSensing/GeoChrono/tree/main/test)
+pipeline, which is what the paper's numbers come from. Evaluating it through
+lmms-eval is fine too — keep the default settings, which carry the instructions
+at the head of the user turn; that is what makes this backend work. See
+*Where the instructions live* below.
 
 ### Where the instructions live, and why
 
@@ -176,9 +180,10 @@ them intact on **every** backend, which is why it is the default. The cost is th
 one generic system message the backend adds, so the prompt is 30 characters
 longer than the reference harness's.
 
-**We do not suggest patching lmms-eval to work around this.** It is an upstream
-issue affecting any task that supplies its own system turn, not something
-individual users should fix by editing an installed dependency.
+We would rather not ask anyone to patch an installed dependency, so the pack
+works around it instead. It is an upstream issue affecting any task that supplies
+its own system turn, and we intend to propose a fix to lmms-eval; until then the
+workaround keeps results correct on every backend.
 
 ### Optional: a real system turn on backends that allow it
 
@@ -191,12 +196,14 @@ CHRONOBENCH_SYSTEM_TURN=1 python -m lmms_eval --model qwen2_5_vl \
   --include_path $PACK
 ```
 
-Only use it on a backend that passes a task's messages through untouched —
-`qwen2_5_vl` and `internvl_hf` do. **Never set it on `qwen3_vl`:** the
-instructions are exactly what gets discarded there. Nothing warns you; the model
-simply starts writing paragraphs instead of `B.` and the score collapses. On that
-backend, leave the variable unset and use [`test/`](https://github.com/IntelliSensing/GeoChrono/tree/main/test)
-if you need to match the paper exactly.
+It applies to backends that pass a task's messages through untouched —
+`qwen2_5_vl` and `internvl_hf` among them.
+
+**On `qwen3_vl`, please leave it unset.** That backend is the one that displaces
+a task's system turn, so enabling the flag there is what loses the instructions:
+the model starts writing paragraphs instead of `B.` and the score drops, with no
+warning. The default placement works correctly on `qwen3_vl`, so simply not
+setting the variable is all that is needed.
 
 Check before trusting it on an untested backend, but **do not check by reading
 the logged prompt**: the `input` field in the sample log is the flat-text context,
