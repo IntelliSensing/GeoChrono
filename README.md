@@ -33,7 +33,7 @@ Earth's surface undergoes continuous long-term transformation, yet existing inte
 
 ## 📢 News
 
-- **[2026/08]** 🧩 **ChronoBench can now be evaluated with [lmms-eval](https://github.com/EvolvingLMMs-Lab/lmms-eval)** — `--tasks chronobench` runs all 19 sub-tasks on any backend it supports. The task pack lives in [`lmms_eval_tasks/`](lmms_eval_tasks/); its answer parsing and prompt content are verbatim ports of the reference harness (verified on 484,736 recorded predictions and all 17,689 prompts), and end-to-end scores agree to within measurement noise. **The existing `test/` workflow is unchanged** — this is a second, optional entry point. See [🧩 Evaluating with lmms-eval](#evaluating-with-lmms-eval).
+- **[2026/08]** 🧩 **ChronoBench can now be evaluated with [lmms-eval](https://github.com/EvolvingLMMs-Lab/lmms-eval)** — `--tasks chronobench` runs all 19 sub-tasks on any backend it supports. The task pack ships in [`lmms_eval_tasks/`](lmms_eval_tasks/) and is loaded with `--include_path` (contributing it upstream is planned); its answer parsing and prompt content are verbatim ports of the reference harness (verified on 484,736 recorded predictions and all 17,689 prompts), and end-to-end scores agree to within measurement noise. **The existing `test/` workflow is unchanged** — this is a second, optional entry point. See [🧩 Evaluating with lmms-eval](#evaluating-with-lmms-eval).
 - **[2026/08]** 🗂️ **Added a task reference mapping the benchmark files to the sub-task names of the paper.** The task files carry the working names they were built under (e.g. `Change_Speed_Substantial.json` is **CCME**), which are not self-explanatory, so the mapping is now documented here and written into every evaluation result file. **This is additive only — no file, name, or QA pair changed, and existing downloads, scripts, and results stay valid.** See [🗂️ Task Reference](#task-reference).
 - **[2026/07]** 🔥🔥🔥 GeoChrono is accepted at **ACM MM 2026**!
 - **[2026/07]** 🎉 ChronoBench & ChronoInstruct released on [Hugging Face](https://huggingface.co/datasets/Davidup1/GeoChrono-Data) and [ModelScope](https://modelscope.cn/datasets/Davidup1/GeoChrono-Data)!
@@ -251,10 +251,14 @@ The script loads the base model, applies the LoRA adapter, injects TempEnc (`ott
 
 ## 🧩 Evaluating with lmms-eval
 
-ChronoBench is also packaged as an [lmms-eval](https://github.com/EvolvingLMMs-Lab/lmms-eval) task, so it can be evaluated on any backend that framework supports — including API models — without going through the harness above.
+ChronoBench is also packaged as an [lmms-eval](https://github.com/EvolvingLMMs-Lab/lmms-eval) task, so it can be evaluated on any backend that framework supports — including API models — without going through the harness above. The task pack lives in this repository and is loaded with `--include_path`; contributing it upstream is planned.
 
 ```bash
-pip install lmms-eval
+# Install lmms-eval from source. The PyPI wheel omits the shared task templates
+# that 811 of its own task files include, so `pip install lmms-eval` cannot build
+# its task index. The [all] extra pulls decord, which the qwen2_5_vl backend needs.
+git clone https://github.com/EvolvingLMMs-Lab/lmms-eval.git
+pip install -e "./lmms-eval[all]"
 
 export CHRONOBENCH_IMAGE_ROOT=/path/to/ChronoBench   # the DVL-Suite test-split images
 
@@ -263,7 +267,7 @@ python -m lmms_eval --model qwen3_vl --model_args pretrained=Qwen/Qwen3-VL-8B-In
   --include_path ./lmms_eval_tasks/chronobench
 ```
 
-`--tasks chronobench` runs all 19 sub-tasks; `chronobench_l0`…`chronobench_l3` run one competency level, and each sub-task is addressable by its paper abbreviation (`chronobench_ohm_hbb`, `chronobench_ccme`, …). Annotations are pulled from the Hub automatically; **only the imagery has to be prepared by hand**, because it belongs to [DVL-Suite](https://github.com/weihao1115/dynamicvl) and is not redistributed with the benchmark.
+Tested against lmms-eval 0.7.2. `--tasks chronobench` runs all 19 sub-tasks; `chronobench_l0`…`chronobench_l3` run one competency level, and each sub-task is addressable by its paper abbreviation (`chronobench_ohm_hbb`, `chronobench_ccme`, …). Annotations are pulled from the Hub automatically; **only the imagery has to be prepared by hand**, because it belongs to [DVL-Suite](https://github.com/weihao1115/dynamicvl) and is not redistributed with the benchmark. On a cluster, also set `LMMS_EVAL_DATASETS_CACHE` — see the [task pack README](lmms_eval_tasks/chronobench/README.md#on-a-cluster).
 
 On backends that pass a task's messages through untouched (`qwen2_5_vl`, `internvl_hf`), `CHRONOBENCH_SYSTEM_TURN=1` makes the rendered prompt byte-identical to the reference harness. Leave it unset on `qwen3_vl`, which prepends its own system message and would cause the task instructions to be dropped silently.
 

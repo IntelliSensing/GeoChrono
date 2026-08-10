@@ -13,6 +13,17 @@ organised as a four-level cognitive hierarchy of 12 sub-tasks in 19 task files.
 
 ## Setup
 
+Install lmms-eval **from source**. The PyPI wheel ships 1,818 task files but none
+of the shared templates they `include:`, so 811 of its own tasks cannot load and
+the task index fails to build:
+
+```bash
+git clone https://github.com/EvolvingLMMs-Lab/lmms-eval.git
+pip install -e "./lmms-eval[all]"   # [all] pulls decord, needed by the qwen2_5_vl backend
+```
+
+Tested against lmms-eval 0.7.2.
+
 The annotations download automatically. **The imagery does not** — it belongs to
 DVL-Suite and is not redistributed, so it has to be fetched separately:
 
@@ -29,14 +40,21 @@ message pointing back here rather than scoring a partial run.
 
 ## Running
 
+This pack is not part of lmms-eval yet, so point `--include_path` at this
+directory (contributing it upstream is planned; the flag becomes unnecessary once
+it lands).
+
 ```bash
+PACK=/path/to/GeoChrono/lmms_eval_tasks/chronobench
+
 # The whole benchmark
 python -m lmms_eval --model qwen3_vl --model_args pretrained=Qwen/Qwen3-VL-8B-Instruct \
-  --tasks chronobench --batch_size 1 --log_samples --output_path ./logs
+  --tasks chronobench --batch_size 1 --log_samples --output_path ./logs \
+  --include_path $PACK
 
 # One competency level, or a single sub-task
-python -m lmms_eval --model qwen3_vl --model_args pretrained=... --tasks chronobench_l2
-python -m lmms_eval --model qwen3_vl --model_args pretrained=... --tasks chronobench_ohm_hbb
+python -m lmms_eval --model qwen3_vl --model_args pretrained=... --tasks chronobench_l2   --include_path $PACK
+python -m lmms_eval --model qwen3_vl --model_args pretrained=... --tasks chronobench_ohm_hbb --include_path $PACK
 ```
 
 ### On a cluster
@@ -138,7 +156,8 @@ rendered prompt **byte-identical** to the reference harness:
 
 ```bash
 CHRONOBENCH_SYSTEM_TURN=1 python -m lmms_eval --model qwen2_5_vl \
-  --model_args pretrained=Qwen/Qwen2.5-VL-7B-Instruct --tasks chronobench ...
+  --model_args pretrained=Qwen/Qwen2.5-VL-7B-Instruct --tasks chronobench \
+  --include_path $PACK
 ```
 
 Only use it on a backend that passes a task's messages through untouched —
