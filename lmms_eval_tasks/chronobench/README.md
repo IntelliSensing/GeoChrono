@@ -149,8 +149,18 @@ Nothing warns you; the model simply starts writing paragraphs instead of `B.`
 and the score collapses. Leave the variable unset on that backend until
 [the upstream fix](https://github.com/EvolvingLMMs-Lab/lmms-eval) lands.
 
-Check before trusting it on an untested backend: run with `--log_samples --limit 2`
-and confirm the task instructions appear in the logged prompt.
+Check before trusting it on an untested backend, but **do not check by reading
+the logged prompt**: the `input` field in the sample log is the flat-text context,
+which chat backends never send, so it shows the instructions whether or not the
+model received them. Look at the answers instead — `--log_samples --limit 20`,
+then at `filtered_resps`:
+
+| instructions arrived | dropped |
+|---|---|
+| `"B."`, `"A, B, D."` — a couple of characters | paragraphs of reasoning, hundreds of characters |
+
+Measured on this benchmark: about 2–15 characters per answer when the
+instructions land, versus 295–368 when they are dropped.
 
 `doc_to_text` is a flat-text fallback for backends that cannot consume
 interleaved messages; it is further from the reference and not validated.
