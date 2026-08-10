@@ -1,0 +1,10 @@
+# L3 CSOCO -- Cross-Sequence Object Construction Ordering (HBB Box, Single Choice)
+include: _default_template_yaml
+task: chronobench_csoco_hbb
+task_alias: L3 CSOCO (HBB Box)
+dataset_name: Cross_View_Object_Development_Comparison_HBB_Box
+process_results: !function utils.process_results_single_choice
+metric_list:
+  - metric: chronobench_acc
+    aggregation: mean
+    higher_is_better: true

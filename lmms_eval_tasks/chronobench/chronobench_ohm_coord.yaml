@@ -1,0 +1,16 @@
+# L2 OHM -- Object History Memory (Geo Coordinate, Ordered Sequence)
+include: _default_template_yaml
+task: chronobench_ohm_coord
+task_alias: L2 OHM (Geo Coordinate)
+dataset_name: Object_History_Memory_Coordinate
+process_results: !function utils.process_results_ordered_sequence
+metric_list:
+  - metric: chronobench_acc
+    aggregation: mean
+    higher_is_better: true
+  - metric: chronobench_hit_rate
+    aggregation: mean
+    higher_is_better: true
+  - metric: chronobench_concentration
+    aggregation: mean
+    higher_is_better: true

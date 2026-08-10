@@ -1,0 +1,10 @@
+# L0 OP -- Object Perception (HBB Box, Single Choice)
+include: _default_template_yaml
+task: chronobench_op_hbb
+task_alias: L0 OP (HBB Box)
+dataset_name: Object_Classification_HBB_Box
+process_results: !function utils.process_results_single_choice
+metric_list:
+  - metric: chronobench_acc
+    aggregation: mean
+    higher_is_better: true

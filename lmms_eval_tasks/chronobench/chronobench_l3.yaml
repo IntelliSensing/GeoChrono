@@ -1,0 +1,15 @@
+# L3 -- Spatio-Temporal Reasoning (STR)
+group: chronobench_l3
+task:
+  - chronobench_ccme
+  - chronobench_rdc
+  - chronobench_oco_coord
+  - chronobench_oco_hbb
+  - chronobench_csoco_coord
+  - chronobench_csoco_hbb
+aggregate_metric_list:
+  - metric: chronobench_acc
+    aggregation: mean
+    weight_by_size: true
+metadata:
+  version: 1.0

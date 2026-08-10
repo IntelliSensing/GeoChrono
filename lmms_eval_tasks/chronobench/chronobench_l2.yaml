@@ -1,0 +1,15 @@
+# L2 -- Long-Term Memory (LTM)
+group: chronobench_l2
+task:
+  - chronobench_oam_coord
+  - chronobench_oam_hbb
+  - chronobench_ocm_coord
+  - chronobench_ocm_hbb
+  - chronobench_ohm_coord
+  - chronobench_ohm_hbb
+aggregate_metric_list:
+  - metric: chronobench_acc
+    aggregation: mean
+    weight_by_size: true
+metadata:
+  version: 1.0

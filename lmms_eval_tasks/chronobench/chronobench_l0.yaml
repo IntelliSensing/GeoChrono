@@ -1,0 +1,11 @@
+# L0 -- Land Cover Perception (LCP)
+group: chronobench_l0
+task:
+  - chronobench_op_coord
+  - chronobench_op_hbb
+aggregate_metric_list:
+  - metric: chronobench_acc
+    aggregation: mean
+    weight_by_size: true
+metadata:
+  version: 1.0

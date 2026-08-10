@@ -33,6 +33,7 @@ Earth's surface undergoes continuous long-term transformation, yet existing inte
 
 ## 📢 News
 
+- **[2026/08]** 🧩 **ChronoBench can now be evaluated with [lmms-eval](https://github.com/EvolvingLMMs-Lab/lmms-eval)** — `--tasks chronobench` runs all 19 sub-tasks on any backend it supports. The task pack lives in [`lmms_eval_tasks/`](lmms_eval_tasks/) and reproduces the reference harness exactly (verified on 484,736 recorded predictions and all 17,689 prompts). **The existing `test/` workflow is unchanged** — this is a second, optional entry point. See [🧩 Evaluating with lmms-eval](#evaluating-with-lmms-eval).
 - **[2026/08]** 🗂️ **Added a task reference mapping the benchmark files to the sub-task names of the paper.** The task files carry the working names they were built under (e.g. `Change_Speed_Substantial.json` is **CCME**), which are not self-explanatory, so the mapping is now documented here and written into every evaluation result file. **This is additive only — no file, name, or QA pair changed, and existing downloads, scripts, and results stay valid.** See [🗂️ Task Reference](#task-reference).
 - **[2026/07]** 🔥🔥🔥 GeoChrono is accepted at **ACM MM 2026**!
 - **[2026/07]** 🎉 ChronoBench & ChronoInstruct released on [Hugging Face](https://huggingface.co/datasets/Davidup1/GeoChrono-Data) and [ModelScope](https://modelscope.cn/datasets/Davidup1/GeoChrono-Data)!
@@ -134,6 +135,9 @@ GeoChrono/
 │   ├── config.py            #   Data paths & model registry
 │   ├── metrics.py           #   Single-choice / multiple-choice / ordered-sequence metrics
 │   └── models/              #   Model wrappers (Qwen3-VL, InternVL3.5, EarthDial, ...)
+├── lmms_eval_tasks/         # ChronoBench as an lmms-eval task pack (optional, self-contained)
+│   ├── chronobench/         #   19 task + 5 group YAMLs, utils.py, verbatim system prompts
+│   └── tests/               #   Parity tests against the test/ harness (no GPU needed)
 ├── ottc-novel/              # GeoChrono core: TempEnc training & evaluation
 │   ├── ottc_module.py       #   TempEnc implementation ("OTTC" is its internal codename)
 │   ├── ottc_wrapper.py      #   Injection into the Qwen3-VL forward pass
@@ -242,6 +246,36 @@ bash ottc-novel/scripts/eval_ottc.sh
 ```
 
 The script loads the base model, applies the LoRA adapter, injects TempEnc (`ottc_weights.pt`) into the forward pass, and runs the full benchmark. For the C2FComp variant use `coarse-to-fine/scripts/eval_c2f.sh`.
+
+<a id="evaluating-with-lmms-eval"></a>
+
+## 🧩 Evaluating with lmms-eval
+
+ChronoBench is also packaged as an [lmms-eval](https://github.com/EvolvingLMMs-Lab/lmms-eval) task, so it can be evaluated on any backend that framework supports — including API models — without going through the harness above.
+
+```bash
+pip install lmms-eval
+
+export CHRONOBENCH_IMAGE_ROOT=/path/to/ChronoBench   # the DVL-Suite test-split images
+
+python -m lmms_eval --model qwen3_vl --model_args pretrained=Qwen/Qwen3-VL-8B-Instruct \
+  --tasks chronobench --batch_size 1 --log_samples --output_path ./logs \
+  --include_path ./lmms_eval_tasks/chronobench
+```
+
+`--tasks chronobench` runs all 19 sub-tasks; `chronobench_l0`…`chronobench_l3` run one competency level, and each sub-task is addressable by its paper abbreviation (`chronobench_ohm_hbb`, `chronobench_ccme`, …). Annotations are pulled from the Hub automatically; **only the imagery has to be prepared by hand**, because it belongs to [DVL-Suite](https://github.com/weihao1115/dynamicvl) and is not redistributed with the benchmark.
+
+This path reproduces the numbers in the paper: the answer parser is a verbatim port of [`test/metrics.py`](test/metrics.py), and prompts are built with `doc_to_messages` so that each frame stays interleaved after its year label. Both properties are locked down by parity tests that need no GPU:
+
+```bash
+# Prompt parity: rebuilds all 17,689 prompts both ways and diffs them
+CHRONOBENCH_JSON_DIR=/path/to/ChronoBench python lmms_eval_tasks/tests/test_prompt_parity.py
+
+# Metric parity: replays your own past predictions.json through both scorers
+CHRONOBENCH_RESULTS_DIR=./test/results python lmms_eval_tasks/tests/test_parity.py
+```
+
+> **The `test/` workflow is unaffected.** lmms-eval is an additional entry point, not a replacement — nothing in `test/` changed, and results produced with it remain valid and comparable. See [`lmms_eval_tasks/chronobench/README.md`](lmms_eval_tasks/chronobench/README.md) for the full task list and metric definitions.
 
 ## 🚀 Training
 

@@ -1,0 +1,14 @@
+# L1 -- Temporal Recognition (TR)
+group: chronobench_l1
+task:
+  - chronobench_bcc
+  - chronobench_bcac
+  - chronobench_lcc
+  - chronobench_boc_coord
+  - chronobench_boc_hbb
+aggregate_metric_list:
+  - metric: chronobench_acc
+    aggregation: mean
+    weight_by_size: true
+metadata:
+  version: 1.0

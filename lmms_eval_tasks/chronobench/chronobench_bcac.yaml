@@ -1,0 +1,10 @@
+# L1 BCAC -- Bi-Temporal Class-Level Area Change Recognition (Image, Single Choice)
+include: _default_template_yaml
+task: chronobench_bcac
+task_alias: L1 BCAC (Image)
+dataset_name: Bi_Temporal_Class_Level_Change_Perception_Single
+process_results: !function utils.process_results_single_choice
+metric_list:
+  - metric: chronobench_acc
+    aggregation: mean
+    higher_is_better: true

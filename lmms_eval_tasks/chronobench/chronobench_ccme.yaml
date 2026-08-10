@@ -1,0 +1,10 @@
+# L3 CCME -- Class-Level Change Magnitude Estimation (Image, Single Choice)
+include: _default_template_yaml
+task: chronobench_ccme
+task_alias: L3 CCME (Image)
+dataset_name: Change_Speed_Substantial
+process_results: !function utils.process_results_single_choice
+metric_list:
+  - metric: chronobench_acc
+    aggregation: mean
+    higher_is_better: true

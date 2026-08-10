@@ -1,0 +1,10 @@
+# L2 OCM -- Object Change Memory (HBB Box, Single Choice)
+include: _default_template_yaml
+task: chronobench_ocm_hbb
+task_alias: L2 OCM (HBB Box)
+dataset_name: Object_Change_Memory_HBB_Box
+process_results: !function utils.process_results_single_choice
+metric_list:
+  - metric: chronobench_acc
+    aggregation: mean
+    higher_is_better: true

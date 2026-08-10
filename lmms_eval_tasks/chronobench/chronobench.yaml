@@ -1,0 +1,28 @@
+# ChronoBench -- all 19 task files (17,689 QA pairs)
+group: chronobench
+task:
+  - chronobench_oam_coord
+  - chronobench_oam_hbb
+  - chronobench_ocm_coord
+  - chronobench_ocm_hbb
+  - chronobench_ohm_coord
+  - chronobench_ohm_hbb
+  - chronobench_bcc
+  - chronobench_bcac
+  - chronobench_lcc
+  - chronobench_boc_coord
+  - chronobench_boc_hbb
+  - chronobench_ccme
+  - chronobench_rdc
+  - chronobench_oco_coord
+  - chronobench_oco_hbb
+  - chronobench_csoco_coord
+  - chronobench_csoco_hbb
+  - chronobench_op_coord
+  - chronobench_op_hbb
+aggregate_metric_list:
+  - metric: chronobench_acc
+    aggregation: mean
+    weight_by_size: true
+metadata:
+  version: 1.0

@@ -1,0 +1,16 @@
+# L1 LCC -- Long-Temporal Class-Level Change Recognition (Image, Multiple Choice)
+include: _default_template_yaml
+task: chronobench_lcc
+task_alias: L1 LCC (Image)
+dataset_name: Long_Temporal_Class_Level_Change_Perception
+process_results: !function utils.process_results_multiple_choice
+metric_list:
+  - metric: chronobench_acc
+    aggregation: mean
+    higher_is_better: true
+  - metric: chronobench_hit_rate
+    aggregation: mean
+    higher_is_better: true
+  - metric: chronobench_concentration
+    aggregation: mean
+    higher_is_better: true

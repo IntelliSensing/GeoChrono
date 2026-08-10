@@ -1,0 +1,10 @@
+# L2 OCM -- Object Change Memory (Geo Coordinate, Single Choice)
+include: _default_template_yaml
+task: chronobench_ocm_coord
+task_alias: L2 OCM (Geo Coordinate)
+dataset_name: Object_Change_Memory_Coordinate
+process_results: !function utils.process_results_single_choice
+metric_list:
+  - metric: chronobench_acc
+    aggregation: mean
+    higher_is_better: true
