@@ -132,110 +132,63 @@ the micro-averaging used in the paper.
 ## Relation to the published numbers
 
 The paper's numbers come from the reference harness in
-[`test/`](https://github.com/IntelliSensing/GeoChrono/tree/main/test). This pack
-is a faithful port, and the layers that decide a score are exact:
+[`test/`](https://github.com/IntelliSensing/GeoChrono/tree/main/test), and this
+pack is a port of it. Answer parsing and metrics are verbatim, quirks included
+(484,736 recorded model outputs replayed through both implementations, zero
+disagreement), and the prompt carries the same instructions, year labels, frames
+and trailing question in the same order (checked over all 17,689 records).
 
-- **Answer parsing and metrics** are a verbatim port, quirks included, verified
-  by replaying 484,736 recorded model outputs through both implementations with
-  zero disagreement. Please don't "fix" the parser in isolation.
-- **Prompt content** carries the same instructions, year labels, frames and
-  trailing question in the same order, verified over all 17,689 records.
+The one thing that varies is **where the task instructions sit**, and that
+depends on the backend.
 
-**Image preprocessing is bit-identical.** Both paths decode the GeoTIFF to RGB and
-resize to 1024×1024 with LANCZOS, and 1024 is already a whole number of Qwen3-VL
-patch-merge units (16×2), so nothing rescales it afterwards. Verified frame by
-frame against the reference harness on 40 frames spanning both source modes
-(94% of the imagery is 4-band RGBA, the rest RGB), with and without
-`max_pixels`/`min_pixels` pinned: the pixel tensors handed to the model are equal
-in every case.
+### Default: instructions at the head of the user turn
 
-**What can differ is where the instructions sit.** Under the default placement
-they lead the user turn instead of occupying a system turn, and the backend adds
-a generic system message of its own — 30 characters more than the reference
-prompt. Measured on Qwen3-VL-4B-Instruct under that default, over four tasks
-covering all three scoring paths and both input layouts, 20 samples each: 78/80
-samples scored identically and per-task accuracy landed within ±0.05 (n=20,
-standard error ±0.11). On a backend where `CHRONOBENCH_SYSTEM_TURN=1` applies,
-the prompt is byte-identical too and this last difference disappears.
+Works on every backend, `qwen3_vl` included. Nothing to set:
 
-Report which path produced a number when publishing results.
+```bash
+python -m lmms_eval --model qwen3_vl --model_args pretrained=Qwen/Qwen3-VL-8B-Instruct \
+  --tasks chronobench --batch_size 1 --include_path $PACK
+```
 
-For **Qwen3-VL** we recommend the [`test/`](https://github.com/IntelliSensing/GeoChrono/tree/main/test)
-pipeline, which is what the paper's numbers come from. Evaluating it through
-lmms-eval is fine too — keep the default settings, which carry the instructions
-at the head of the user turn; that is what makes this backend work. See
-*Where the instructions live* below.
+The prompt then differs from the reference harness only by the generic system
+message the backend adds — 30 characters. On a four-task smoke test with
+Qwen3-VL-4B-Instruct covering all three scoring paths and both input layouts,
+78 of 80 samples scored identically and per-task accuracy stayed within ±0.05
+(n=20, standard error ±0.11).
 
-### Where the instructions live, and why
+### `CHRONOBENCH_SYSTEM_TURN=1`: instructions in a real system turn
 
-By default the task instructions sit at the head of the user turn rather than in
-a system turn. That is a workaround for a limitation in lmms-eval, not a design
-preference:
-
-`lmms_eval/models/chat/qwen3_vl.py` prepends a system message of its own to
-whatever a task returns, unconditionally. Qwen's chat template then renders only
-the first system message and discards the rest — so a task that supplies its own
-system turn has it silently deleted, answer-format instruction included. Of the
-31 chat backends, only `qwen3_vl` and `nanovlm` do this; the rest pass a task's
-messages through untouched.
-
-Putting the instructions in the user turn sidesteps this entirely and delivers
-them intact on **every** backend, which is why it is the default. The cost is the
-one generic system message the backend adds, so the prompt is 30 characters
-longer than the reference harness's.
-
-We would rather not ask anyone to patch an installed dependency, so the pack
-works around it instead. It is an upstream issue affecting any task that supplies
-its own system turn, and we intend to propose a fix to lmms-eval; until then the
-workaround keeps results correct on every backend.
-
-### Optional: a real system turn on backends that allow it
-
-`CHRONOBENCH_SYSTEM_TURN=1` moves the instructions into a system turn, which
-makes the rendered prompt **byte-identical** to the reference harness:
+Makes the prompt **byte-identical** to the reference harness, on backends that
+pass a task's messages through untouched — `qwen2_5_vl` and `internvl_hf`
+among them:
 
 ```bash
 CHRONOBENCH_SYSTEM_TURN=1 python -m lmms_eval --model qwen2_5_vl \
-  --model_args pretrained=Qwen/Qwen2.5-VL-7B-Instruct --tasks chronobench \
-  --include_path $PACK
+  --model_args pretrained=Qwen/Qwen2.5-VL-7B-Instruct \
+  --tasks chronobench --batch_size 1 --include_path $PACK
 ```
 
-It applies to backends that pass a task's messages through untouched —
-`qwen2_5_vl` and `internvl_hf` among them.
+**On `qwen3_vl`, please leave it unset.** That backend prepends a system message
+of its own, and Qwen's chat template renders only the first system message — so
+the task's own system turn is dropped, answer-format instruction included, and
+the model starts writing paragraphs instead of `B.` with no warning. The default
+placement avoids this, which is why it is the default. This is an upstream
+limitation affecting any task that supplies its own system turn; rather than ask
+anyone to patch an installed dependency, the pack works around it, and we intend
+to propose a fix to lmms-eval.
 
-**On `qwen3_vl`, please leave it unset.** That backend is the one that displaces
-a task's system turn, so enabling the flag there is what loses the instructions:
-the model starts writing paragraphs instead of `B.` and the score drops, with no
-warning. The default placement works correctly on `qwen3_vl`, so simply not
-setting the variable is all that is needed.
+For numbers reported against the paper — and for Qwen3-VL in particular — use
+[`test/`](https://github.com/IntelliSensing/GeoChrono/tree/main/test), and say
+which path produced a number when publishing.
 
-Check before trusting it on an untested backend, but **do not check by reading
-the logged prompt**: the `input` field in the sample log is the flat-text context,
-which chat backends never send, so it shows the instructions whether or not the
-model received them. Look at the answers instead — `--log_samples --limit 20`,
-then at `filtered_resps`:
+### Checking that the instructions arrived
 
-| instructions arrived | dropped |
-|---|---|
-| `"B."`, `"A, B, D."` — a couple of characters | paragraphs of reasoning, hundreds of characters |
-
-Measured on this benchmark: about 2–15 characters per answer when the
-instructions land, versus 295–368 when they are dropped.
+Not by reading the logged prompt: the `input` field in a sample log is the
+flat-text context, which chat backends never send, so it shows the instructions
+whether or not the model received them. Look at the answers instead
+(`--log_samples`, then `filtered_resps`) — about 2–15 characters each when the
+instructions land, versus 295–368 when they are dropped and the model reasons
+out loud.
 
 `doc_to_text` is a flat-text fallback for backends that cannot consume
 interleaved messages; it is further from the reference and not validated.
-
-### Two things that must not be "simplified"
-
-Both look redundant and both silently corrupt results if removed — neither
-raises an error:
-
-- **Frames are attached as decoded images, not paths.** 94% of ChronoBench
-  imagery is 4-band NAIP GeoTIFF, where the near-infrared band sits in the alpha
-  channel. A backend handed a path loads the file itself and composites that band
-  away, changing the picture by a mean of 66/255 across most of its area.
-- **The instructions default to the user turn, not a system turn.** Some backends
-  prepend their own system message, and a chat template that keeps only the first
-  system message then drops ours — taking the answer-format instruction with it,
-  after which the model writes essays instead of `B.` and accuracy collapses.
-  `CHRONOBENCH_SYSTEM_TURN=1` opts back in where the backend allows it.

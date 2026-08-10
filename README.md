@@ -271,11 +271,23 @@ Tested against lmms-eval 0.7.2. `--tasks chronobench` runs all 19 sub-tasks; `ch
 
 > **This pack evaluates other models on ChronoBench. It cannot run GeoChrono itself** — TempEnc and C2FComp patch the Qwen3-VL forward pass and need cross-region frame grouping passed out of band, which lmms-eval has no way to express. Reproduce GeoChrono with [`ottc-novel/scripts/eval_ottc.sh`](ottc-novel) as described above.
 
-By default the task instructions are placed at the head of the user turn rather than in a system turn. That works around a limitation in lmms-eval: `qwen3_vl` prepends a system message of its own to whatever a task returns, and Qwen's chat template keeps only the first system message — so a task's own system turn is silently discarded, answer-format instruction included. Carrying the instructions in the user turn delivers them intact on every backend. We would rather not ask anyone to patch an installed dependency, so the pack works around it; we intend to propose a fix to lmms-eval as well.
+The answer parser is a verbatim port of [`test/metrics.py`](test/metrics.py) and the prompt carries the same content in the same order, both locked down by parity tests that need no GPU. The one thing that varies is **where the task instructions sit**:
 
-On backends that pass a task's messages through untouched (`qwen2_5_vl`, `internvl_hf`), `CHRONOBENCH_SYSTEM_TURN=1` restores a real system turn and makes the prompt byte-identical to the reference harness. On `qwen3_vl`, please leave it unset — that backend is the one that displaces the task's system turn, and the default placement already works there.
+```bash
+# Default — works on every backend, qwen3_vl included. Nothing to set.
+python -m lmms_eval --model qwen3_vl --model_args pretrained=Qwen/Qwen3-VL-8B-Instruct \
+  --tasks chronobench --include_path ./lmms_eval_tasks/chronobench
 
-**For Qwen3-VL we recommend the [`test/`](test/) pipeline**, which is what the paper's numbers come from. Running it through lmms-eval is fine too, with the default settings. The answer parser is a verbatim port of [`test/metrics.py`](test/metrics.py), the prompt carries the same content in the same order, and the pixel tensors handed to the model are bit-identical to the reference harness — all three locked down by checks that need no GPU. The one remaining difference under the default placement is that the instructions lead the user turn rather than occupying a system turn: on a four-task smoke test with Qwen3-VL-4B-Instruct, 78/80 samples scored identically and per-task accuracy stayed within ±0.05. Say which path produced a number when publishing. See [`lmms_eval_tasks/chronobench/README.md`](lmms_eval_tasks/chronobench/README.md) for the details.
+# CHRONOBENCH_SYSTEM_TURN=1 — byte-identical prompt, on backends that pass a
+# task's messages through untouched (qwen2_5_vl, internvl_hf).
+CHRONOBENCH_SYSTEM_TURN=1 python -m lmms_eval --model qwen2_5_vl \
+  --model_args pretrained=Qwen/Qwen2.5-VL-7B-Instruct \
+  --tasks chronobench --include_path ./lmms_eval_tasks/chronobench
+```
+
+On `qwen3_vl`, please leave the variable unset: that backend prepends a system message of its own, and Qwen's chat template keeps only the first — so the task's own system turn would be dropped, answer-format instruction included. The default placement avoids this. It is an upstream limitation affecting any task that supplies its own system turn; rather than ask anyone to patch an installed dependency, the pack works around it, and we intend to propose a fix to lmms-eval.
+
+**For Qwen3-VL we recommend the [`test/`](test/) pipeline**, which is what the paper's numbers come from; running it through lmms-eval is fine too, on the default settings. Under that default a four-task smoke test with Qwen3-VL-4B-Instruct scored 78/80 samples identically, within ±0.05 per task. Say which path produced a number when publishing. See [`lmms_eval_tasks/chronobench/README.md`](lmms_eval_tasks/chronobench/README.md) for details.
 
 ```bash
 # Prompt parity: rebuilds all 17,689 prompts both ways and diffs them
