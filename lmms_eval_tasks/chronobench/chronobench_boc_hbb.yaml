@@ -1,5 +1,5 @@
 # L1 BOC -- Bi-Temporal Object-Level Change Recognition (HBB Box, Multiple Choice)
-include: _default_template_yaml
+include: _default_template.yaml
 task: chronobench_boc_hbb
 task_alias: L1 BOC (HBB Box)
 dataset_name: Temporal_Object_Level_Change_Perception_HBB_Box

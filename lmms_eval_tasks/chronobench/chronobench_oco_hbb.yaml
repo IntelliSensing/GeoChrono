@@ -1,5 +1,5 @@
 # L3 OCO -- Object Construction Ordering (HBB Box, Single Choice)
-include: _default_template_yaml
+include: _default_template.yaml
 task: chronobench_oco_hbb
 task_alias: L3 OCO (HBB Box)
 dataset_name: Object_Development_Comparison_HBB_Box

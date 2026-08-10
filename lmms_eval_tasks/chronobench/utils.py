@@ -162,12 +162,24 @@ def doc_to_target(doc: Dict[str, Any]) -> str:
 
 def doc_to_messages(doc: Dict[str, Any]) -> List[Dict[str, Any]]:
     """
-    Build the chat messages exactly as the reference harness does.
+    Build the chat messages that reproduce the reference harness.
 
     Each frame is announced by its year and immediately followed by the image,
     so the model sees a genuinely interleaved chronology rather than a block of
     images with a caption. Cross-region tasks present two labelled sequences.
-    This is the only construction that reproduces the published numbers.
+
+    Two details here are defensive, and both were found by comparing real runs
+    against the reference harness rather than by reading code:
+
+    - Frames are attached as decoded images, never as file paths. Handed a path,
+      a backend loads the file itself, and the 4-band NAIP GeoTIFFs get their
+      near-infrared band treated as an alpha channel and composited away -- the
+      picture the model sees then differs from the intended one over most of its
+      area, with no error anywhere.
+    - The task instructions go at the head of the user turn instead of into a
+      system turn. Some backends prepend a system message of their own, and a
+      chat template that keeps only the first system message would silently drop
+      ours, taking the answer-format instruction with it.
     """
     content: List[Dict[str, Any]] = []
 
@@ -179,18 +191,16 @@ def doc_to_messages(doc: Dict[str, Any]) -> List[Dict[str, Any]]:
             if idx == n1:
                 content.append({"type": "text", "text": "\n\nRegion#2:"})
             content.append({"type": "text", "text": "\n%s:" % year})
-            content.append({"type": "image", "url": os.path.join(_image_root(), rel)})
+            content.append({"type": "image", "url": _load_image(rel)})
     else:
         for idx, (rel, year) in enumerate(_frames(doc)):
             content.append({"type": "text", "text": ("%s:" if idx == 0 else "\n%s:") % year})
-            content.append({"type": "image", "url": os.path.join(_image_root(), rel)})
+            content.append({"type": "image", "url": _load_image(rel)})
 
     content.append({"type": "text", "text": _trailer(doc)})
 
-    return [
-        {"role": "system", "content": [{"type": "text", "text": system_prompt_of(doc)}]},
-        {"role": "user", "content": content},
-    ]
+    preamble = [{"type": "text", "text": system_prompt_of(doc) + "\n\n"}]
+    return [{"role": "user", "content": preamble + content}]
 
 
 def doc_to_text(doc: Dict[str, Any]) -> str:

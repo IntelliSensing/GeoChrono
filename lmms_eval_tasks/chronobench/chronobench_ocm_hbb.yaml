@@ -1,5 +1,5 @@
 # L2 OCM -- Object Change Memory (HBB Box, Single Choice)
-include: _default_template_yaml
+include: _default_template.yaml
 task: chronobench_ocm_hbb
 task_alias: L2 OCM (HBB Box)
 dataset_name: Object_Change_Memory_HBB_Box

@@ -1,5 +1,5 @@
 # L1 BCC -- Bi-Temporal Class-Level Change Recognition (Image, Multiple Choice)
-include: _default_template_yaml
+include: _default_template.yaml
 task: chronobench_bcc
 task_alias: L1 BCC (Image)
 dataset_name: Bi_Temporal_Class_Level_Change_Perception

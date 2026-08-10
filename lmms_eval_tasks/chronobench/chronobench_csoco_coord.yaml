@@ -1,5 +1,5 @@
 # L3 CSOCO -- Cross-Sequence Object Construction Ordering (Geo Coordinate, Single Choice)
-include: _default_template_yaml
+include: _default_template.yaml
 task: chronobench_csoco_coord
 task_alias: L3 CSOCO (Geo Coordinate)
 dataset_name: Cross_View_Object_Development_Comparison_Coordinate

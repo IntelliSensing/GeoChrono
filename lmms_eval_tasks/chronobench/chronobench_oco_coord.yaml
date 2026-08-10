@@ -1,5 +1,5 @@
 # L3 OCO -- Object Construction Ordering (Geo Coordinate, Single Choice)
-include: _default_template_yaml
+include: _default_template.yaml
 task: chronobench_oco_coord
 task_alias: L3 OCO (Geo Coordinate)
 dataset_name: Object_Development_Comparison_Coordinate

@@ -1,5 +1,5 @@
 # L0 OP -- Object Perception (HBB Box, Single Choice)
-include: _default_template_yaml
+include: _default_template.yaml
 task: chronobench_op_hbb
 task_alias: L0 OP (HBB Box)
 dataset_name: Object_Classification_HBB_Box

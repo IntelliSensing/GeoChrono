@@ -1,5 +1,5 @@
 # L2 OHM -- Object History Memory (Geo Coordinate, Ordered Sequence)
-include: _default_template_yaml
+include: _default_template.yaml
 task: chronobench_ohm_coord
 task_alias: L2 OHM (Geo Coordinate)
 dataset_name: Object_History_Memory_Coordinate

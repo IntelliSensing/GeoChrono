@@ -1,5 +1,5 @@
 # L0 OP -- Object Perception (Geo Coordinate, Single Choice)
-include: _default_template_yaml
+include: _default_template.yaml
 task: chronobench_op_coord
 task_alias: L0 OP (Geo Coordinate)
 dataset_name: Object_Classification_Coordinate

@@ -39,6 +39,25 @@ python -m lmms_eval --model qwen3_vl --model_args pretrained=... --tasks chronob
 python -m lmms_eval --model qwen3_vl --model_args pretrained=... --tasks chronobench_ohm_hbb
 ```
 
+### On a cluster
+
+Two lmms-eval behaviours bite on multi-node clusters, and neither is obvious from the error message:
+
+- **The datasets cache silently moves.** If the Hugging Face cache sits on a shared filesystem that lmms-eval classifies as remote — which is what a login node's NFS mount usually looks like from a compute node — it redirects to node-local scratch (`/tmp/lmms_eval_hf_datasets/$USER`) and your warm cache is ignored. Pin it:
+
+  ```bash
+  export LMMS_EVAL_DATASETS_CACHE=$HF_HOME/datasets
+  ```
+
+- **Compute nodes are often air-gapped.** Warm the cache from a machine that has network, then run with `HF_HUB_OFFLINE=1`:
+
+  ```python
+  from datasets import load_dataset
+  load_dataset("Davidup1/GeoChrono-Data", "Object_Classification_HBB_Box", split="test")
+  ```
+
+  Without the pin above, `HF_HUB_OFFLINE=1` fails with `Couldn't reach ... (OfflineModeIsEnabled)` even when the cache is populated, because the redirected directory is empty.
+
 ## Tasks
 
 `chronobench` runs all 19; `chronobench_l0`…`chronobench_l3` run one level each.
@@ -85,18 +104,45 @@ whole chronology matches.
 Group scores aggregate `chronobench_acc` weighted by task size, which reproduces
 the micro-averaging used in the paper.
 
-## Reproducing the published numbers
+## Relation to the published numbers
 
-`doc_to_messages` is the path that matches the paper. It interleaves each frame
-directly after its year label and carries the per-task system prompt in a system
-turn — a plain "all images, then the question" layout is a different prompt and
-scores differently. `doc_to_text` exists for backends that cannot consume
-interleaved messages and is not guaranteed to match.
+The paper's numbers come from the reference harness in
+[`test/`](https://github.com/IntelliSensing/GeoChrono/tree/main/test). This pack
+is a faithful port, and two of its three layers are exact:
 
-Two details are deliberate and load-bearing:
+- **Answer parsing and metrics** are a verbatim port, quirks included, verified
+  by replaying 484,736 recorded model outputs through both implementations with
+  zero disagreement. Please don't "fix" the parser in isolation.
+- **Prompt content** carries the same instructions, year labels, frames and
+  trailing question in the same order, verified over all 17,689 records.
 
-- Frames are fed at a fixed **1024×1024** (converted from 4-band GeoTIFF to RGB,
-  LANCZOS). Leaving the resize to a backend's own preprocessing changes results.
-- The answer parser is a **verbatim port** of the reference implementation,
-  quirks included. It is covered by a parity test that replays recorded model
-  outputs through both implementations; please don't "fix" it in isolation.
+**Preprocessing is not bit-identical**, so end-to-end scores are equivalent
+rather than equal. Measured on Qwen3-VL-4B-Instruct over four tasks covering all
+three scoring paths and both input layouts, 20 samples each: 78/80 samples
+scored identically, and per-task accuracy landed within ±0.05 (n=20, standard
+error ±0.11). Two known sources of drift:
+
+- `qwen_vl_utils` resizes our decoded 1024×1024 frames to the model's patch grid
+  with a different resampler than the reference harness's processor path, a mean
+  difference of about 1.2/255 per pixel.
+- The task instructions ride at the head of the user turn rather than in a system
+  turn (see below), plus whatever generic system message the backend adds.
+
+Report which path produced a number when publishing results.
+
+`doc_to_text` is a flat-text fallback for backends that cannot consume
+interleaved messages; it is further from the reference and not validated.
+
+### Two things that must not be "simplified"
+
+Both look redundant and both silently corrupt results if removed — neither
+raises an error:
+
+- **Frames are attached as decoded images, not paths.** 94% of ChronoBench
+  imagery is 4-band NAIP GeoTIFF, where the near-infrared band sits in the alpha
+  channel. A backend handed a path loads the file itself and composites that band
+  away, changing the picture by a mean of 66/255 across most of its area.
+- **The instructions sit in the user turn, not a system turn.** Some backends
+  prepend their own system message, and a chat template that keeps only the first
+  system message then drops ours — taking the answer-format instruction with it,
+  after which the model writes essays instead of `B.` and accuracy collapses.

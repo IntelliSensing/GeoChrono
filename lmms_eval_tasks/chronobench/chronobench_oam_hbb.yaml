@@ -1,5 +1,5 @@
 # L2 OAM -- Object Appear Memory (HBB Box, Single Choice)
-include: _default_template_yaml
+include: _default_template.yaml
 task: chronobench_oam_hbb
 task_alias: L2 OAM (HBB Box)
 dataset_name: Object_Appear_Memory_HBB_Box

@@ -40,8 +40,15 @@ ce._load_image = lambda rel: os.path.join(os.environ["CHRONOBENCH_IMAGE_ROOT"], 
 
 
 def flatten_reference(content, system_prompt):
-    """Reference content list -> comparable (kind, value) stream."""
-    out = [("system", system_prompt)]
+    """
+    Reference messages -> the stream of text and images the model ends up seeing.
+
+    The reference carries the instructions in a system turn while the task pack
+    puts them at the head of the user turn, so the system text is normalised into
+    the stream. What must match is the content and its order: same instructions,
+    same year labels, same frames, same order, same trailing question.
+    """
+    out = [("text", system_prompt + "\n\n")]
     for part in content:
         if part["type"] == "text":
             out.append(("text", part["text"]))
@@ -53,15 +60,23 @@ def flatten_reference(content, system_prompt):
 def flatten_port(messages):
     out = []
     for message in messages:
-        if message["role"] == "system":
-            out.append(("system", message["content"][0]["text"]))
-            continue
         for part in message["content"]:
             if part["type"] == "text":
                 out.append(("text", part["text"]))
             else:
                 out.append(("image", part["url"]))
     return out
+
+
+def merge_text(stream):
+    """Collapse adjacent text segments so only content and image order matter."""
+    merged = []
+    for kind, value in stream:
+        if kind == "text" and merged and merged[-1][0] == "text":
+            merged[-1] = ("text", merged[-1][1] + value)
+        else:
+            merged.append((kind, value))
+    return merged
 
 
 def main():
@@ -81,8 +96,8 @@ def main():
             else:
                 content = model._build_interleaved_content_single_region(sample)
 
-            expected = flatten_reference(content, sample.system_prompt)
-            actual = flatten_port(ce.doc_to_messages(doc))
+            expected = merge_text(flatten_reference(content, sample.system_prompt))
+            actual = merge_text(flatten_port(ce.doc_to_messages(doc)))
 
             total += 1
             if expected != actual:

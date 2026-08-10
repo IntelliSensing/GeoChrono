@@ -1,5 +1,5 @@
 # L3 RDC -- Region Development Comparison (HBB Box, Single Choice)
-include: _default_template_yaml
+include: _default_template.yaml
 task: chronobench_rdc
 task_alias: L3 RDC (HBB Box)
 dataset_name: Region_Comparison_HBB_Box

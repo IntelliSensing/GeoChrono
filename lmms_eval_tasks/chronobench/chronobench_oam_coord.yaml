@@ -1,5 +1,5 @@
 # L2 OAM -- Object Appear Memory (Geo Coordinate, Single Choice)
-include: _default_template_yaml
+include: _default_template.yaml
 task: chronobench_oam_coord
 task_alias: L2 OAM (Geo Coordinate)
 dataset_name: Object_Appear_Memory_Coordinate
