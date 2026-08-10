@@ -141,7 +141,22 @@ and trailing question in the same order (checked over all 17,689 records).
 The one thing that varies is **where the task instructions sit**, and that
 depends on the backend.
 
-### Default: instructions at the head of the user turn
+### Default: the system prompt is prepended to the user prompt
+
+Rather than emit a system turn of its own, the task **injects the per-task system
+prompt at the very start of the user turn**, ahead of the year-labelled frames.
+The backend is then free to add whatever system message it likes; nothing of ours
+can be displaced by it.
+
+```
+                reference harness                     this pack, by default
+  system   ChronoBench task instructions        (whatever the backend adds)
+  user     2005: <image>                        ChronoBench task instructions
+           2012: <image>                        2005: <image>
+           …                                    2012: <image>
+           <question> / Choose from: …          …
+                                                <question> / Choose from: …
+```
 
 Works on every backend, `qwen3_vl` included. Nothing to set:
 
@@ -150,8 +165,8 @@ python -m lmms_eval --model qwen3_vl --model_args pretrained=Qwen/Qwen3-VL-8B-In
   --tasks chronobench --batch_size 1 --include_path $PACK
 ```
 
-The prompt then differs from the reference harness only by the generic system
-message the backend adds — 30 characters. On a four-task smoke test with
+The rendered prompt then differs from the reference harness only by that added
+system message — 30 characters. On a four-task smoke test with
 Qwen3-VL-4B-Instruct covering all three scoring paths and both input layouts,
 78 of 80 samples scored identically and per-task accuracy stayed within ±0.05
 (n=20, standard error ±0.11).
@@ -171,11 +186,12 @@ CHRONOBENCH_SYSTEM_TURN=1 python -m lmms_eval --model qwen2_5_vl \
 **On `qwen3_vl`, please leave it unset.** That backend prepends a system message
 of its own, and Qwen's chat template renders only the first system message — so
 the task's own system turn is dropped, answer-format instruction included, and
-the model starts writing paragraphs instead of `B.` with no warning. The default
-placement avoids this, which is why it is the default. This is an upstream
-limitation affecting any task that supplies its own system turn; rather than ask
-anyone to patch an installed dependency, the pack works around it, and we intend
-to propose a fix to lmms-eval.
+the model starts writing paragraphs instead of `B.` with no warning. Prepending
+the instructions to the user prompt is exactly what sidesteps that, which is why
+it is the default. This is an upstream limitation affecting any task that
+supplies its own system turn; rather than ask anyone to patch an installed
+dependency, the pack works around it, and we intend to propose a fix to
+lmms-eval.
 
 For numbers reported against the paper — and for Qwen3-VL in particular — use
 [`test/`](https://github.com/IntelliSensing/GeoChrono/tree/main/test), and say

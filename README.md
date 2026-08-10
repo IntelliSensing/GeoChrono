@@ -271,21 +271,22 @@ Tested against lmms-eval 0.7.2. `--tasks chronobench` runs all 19 sub-tasks; `ch
 
 > **This pack evaluates other models on ChronoBench. It cannot run GeoChrono itself** — TempEnc and C2FComp patch the Qwen3-VL forward pass and need cross-region frame grouping passed out of band, which lmms-eval has no way to express. Reproduce GeoChrono with [`ottc-novel/scripts/eval_ottc.sh`](ottc-novel) as described above.
 
-The answer parser is a verbatim port of [`test/metrics.py`](test/metrics.py) and the prompt carries the same content in the same order, both locked down by parity tests that need no GPU. The one thing that varies is **where the task instructions sit**:
+The answer parser is a verbatim port of [`test/metrics.py`](test/metrics.py) and the prompt carries the same content in the same order, both locked down by parity tests that need no GPU. The one thing that varies is **where the task instructions sit**. By default the pack **injects the per-task system prompt at the start of the user prompt**, ahead of the year-labelled frames, instead of emitting a system turn — so whatever system message a backend adds cannot displace it:
 
 ```bash
 # Default — works on every backend, qwen3_vl included. Nothing to set.
 python -m lmms_eval --model qwen3_vl --model_args pretrained=Qwen/Qwen3-VL-8B-Instruct \
   --tasks chronobench --include_path ./lmms_eval_tasks/chronobench
 
-# CHRONOBENCH_SYSTEM_TURN=1 — byte-identical prompt, on backends that pass a
-# task's messages through untouched (qwen2_5_vl, internvl_hf).
+# CHRONOBENCH_SYSTEM_TURN=1 — keeps the instructions in a real system turn, which
+# makes the prompt byte-identical to the reference harness. Only on backends that
+# pass a task's messages through untouched (qwen2_5_vl, internvl_hf).
 CHRONOBENCH_SYSTEM_TURN=1 python -m lmms_eval --model qwen2_5_vl \
   --model_args pretrained=Qwen/Qwen2.5-VL-7B-Instruct \
   --tasks chronobench --include_path ./lmms_eval_tasks/chronobench
 ```
 
-On `qwen3_vl`, please leave the variable unset: that backend prepends a system message of its own, and Qwen's chat template keeps only the first — so the task's own system turn would be dropped, answer-format instruction included. The default placement avoids this. It is an upstream limitation affecting any task that supplies its own system turn; rather than ask anyone to patch an installed dependency, the pack works around it, and we intend to propose a fix to lmms-eval.
+On `qwen3_vl`, please leave the variable unset: that backend prepends a system message of its own, and Qwen's chat template keeps only the first — so the task's own system turn would be dropped, answer-format instruction included. Prepending the instructions to the user prompt is what sidesteps that. It is an upstream limitation affecting any task that supplies its own system turn; rather than ask anyone to patch an installed dependency, the pack works around it, and we intend to propose a fix to lmms-eval.
 
 **For Qwen3-VL we recommend the [`test/`](test/) pipeline**, which is what the paper's numbers come from; running it through lmms-eval is fine too, on the default settings. Under that default a four-task smoke test with Qwen3-VL-4B-Instruct scored 78/80 samples identically, within ±0.05 per task. Say which path produced a number when publishing. See [`lmms_eval_tasks/chronobench/README.md`](lmms_eval_tasks/chronobench/README.md) for details.
 
