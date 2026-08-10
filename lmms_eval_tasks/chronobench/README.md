@@ -11,6 +11,13 @@ high-resolution NAIP frames spanning roughly two decades.
 17,689 QA pairs over 3,469 images from 500 regions across 39 U.S. cities,
 organised as a four-level cognitive hierarchy of 12 sub-tasks in 19 task files.
 
+> **Scope.** This pack evaluates *other* models on ChronoBench. The **GeoChrono
+> model itself cannot be run here** — TempEnc and C2FComp patch the Qwen3-VL
+> forward pass and need cross-region frame grouping passed out of band, which
+> lmms-eval has no way to express. Reproduce GeoChrono with
+> [`ottc-novel/scripts/eval_ottc.sh`](https://github.com/IntelliSensing/GeoChrono/tree/main/ottc-novel)
+> (or `coarse-to-fine/scripts/eval_c2f.sh`) instead.
+
 ## Setup
 
 Install lmms-eval **from source**. The PyPI wheel ships 1,818 task files but none
@@ -147,12 +154,36 @@ error ±0.11). Two known sources of drift:
   turn, plus whatever generic system message the backend adds. This one is
   avoidable — see below.
 
-Report which path produced a number when publishing results.
+Report which path produced a number when publishing results. **To reproduce the
+paper on Qwen3-VL, use [`test/`](https://github.com/IntelliSensing/GeoChrono/tree/main/test)**
+— see *Where the instructions live* for why that backend cannot be bit-exact here.
 
-### Putting the instructions in a real system turn
+### Where the instructions live, and why
 
-`CHRONOBENCH_SYSTEM_TURN=1` moves them into a system turn, which makes the
-rendered prompt **byte-identical** to the reference harness:
+By default the task instructions sit at the head of the user turn rather than in
+a system turn. That is a workaround for a limitation in lmms-eval, not a design
+preference:
+
+`lmms_eval/models/chat/qwen3_vl.py` prepends a system message of its own to
+whatever a task returns, unconditionally. Qwen's chat template then renders only
+the first system message and discards the rest — so a task that supplies its own
+system turn has it silently deleted, answer-format instruction included. Of the
+31 chat backends, only `qwen3_vl` and `nanovlm` do this; the rest pass a task's
+messages through untouched.
+
+Putting the instructions in the user turn sidesteps this entirely and delivers
+them intact on **every** backend, which is why it is the default. The cost is the
+one generic system message the backend adds, so the prompt is 30 characters
+longer than the reference harness's.
+
+**We do not suggest patching lmms-eval to work around this.** It is an upstream
+issue affecting any task that supplies its own system turn, not something
+individual users should fix by editing an installed dependency.
+
+### Optional: a real system turn on backends that allow it
+
+`CHRONOBENCH_SYSTEM_TURN=1` moves the instructions into a system turn, which
+makes the rendered prompt **byte-identical** to the reference harness:
 
 ```bash
 CHRONOBENCH_SYSTEM_TURN=1 python -m lmms_eval --model qwen2_5_vl \
@@ -161,12 +192,11 @@ CHRONOBENCH_SYSTEM_TURN=1 python -m lmms_eval --model qwen2_5_vl \
 ```
 
 Only use it on a backend that passes a task's messages through untouched —
-`qwen2_5_vl` and `internvl_hf` do. **`qwen3_vl` does not:** it prepends a system
-message of its own, and because Qwen's chat template renders only the first
-system message, ours is then discarded along with the answer-format instruction.
-Nothing warns you; the model simply starts writing paragraphs instead of `B.`
-and the score collapses. Leave the variable unset on that backend until
-[the upstream fix](https://github.com/EvolvingLMMs-Lab/lmms-eval) lands.
+`qwen2_5_vl` and `internvl_hf` do. **Never set it on `qwen3_vl`:** the
+instructions are exactly what gets discarded there. Nothing warns you; the model
+simply starts writing paragraphs instead of `B.` and the score collapses. On that
+backend, leave the variable unset and use [`test/`](https://github.com/IntelliSensing/GeoChrono/tree/main/test)
+if you need to match the paper exactly.
 
 Check before trusting it on an untested backend, but **do not check by reading
 the logged prompt**: the `input` field in the sample log is the flat-text context,
