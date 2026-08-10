@@ -39,16 +39,16 @@ Qwen3VLModel._load_and_resize_image = lambda self, path: path
 ce._load_image = lambda rel: os.path.join(os.environ["CHRONOBENCH_IMAGE_ROOT"], rel)
 
 
-def flatten_reference(content, system_prompt):
+def flatten_reference(content, system_prompt, system_turn):
     """
     Reference messages -> the stream of text and images the model ends up seeing.
 
-    The reference carries the instructions in a system turn while the task pack
-    puts them at the head of the user turn, so the system text is normalised into
-    the stream. What must match is the content and its order: same instructions,
-    same year labels, same frames, same order, same trailing question.
+    In system-turn mode the packaging matches the reference exactly. By default
+    the pack moves the instructions to the head of the user turn, so the system
+    text is normalised into the stream: what must match is then the content and
+    its order -- same instructions, year labels, frames and trailing question.
     """
-    out = [("text", system_prompt + "\n\n")]
+    out = [("system", system_prompt)] if system_turn else [("text", system_prompt + "\n\n")]
     for part in content:
         if part["type"] == "text":
             out.append(("text", part["text"]))
@@ -60,6 +60,9 @@ def flatten_reference(content, system_prompt):
 def flatten_port(messages):
     out = []
     for message in messages:
+        if message["role"] == "system":
+            out.append(("system", message["content"][0]["text"]))
+            continue
         for part in message["content"]:
             if part["type"] == "text":
                 out.append(("text", part["text"]))
@@ -79,12 +82,17 @@ def merge_text(stream):
     return merged
 
 
-def main():
+def check_mode(system_turn):
+    """Compare every record in one of the two instruction placements."""
+    os.environ[ce.SYSTEM_TURN_ENV] = "1" if system_turn else "0"
     model = Qwen3VLModel("stub", {"model_path": "stub"})
     total = 0
     mismatches = 0
 
+    label = "system turn" if system_turn else "user turn (default)"
+    print("\n=== instructions in the %s ===" % label)
     print("%-56s %7s  %s" % ("task file", "n", "prompt parity"))
+
     for task_file in config.BENCHMARK_FILES:
         samples = data_loader.load_task_samples(task_file)
         raw = data_loader.load_benchmark_file(task_file)
@@ -96,7 +104,7 @@ def main():
             else:
                 content = model._build_interleaved_content_single_region(sample)
 
-            expected = merge_text(flatten_reference(content, sample.system_prompt))
+            expected = merge_text(flatten_reference(content, sample.system_prompt, system_turn))
             actual = merge_text(flatten_port(ce.doc_to_messages(doc)))
 
             total += 1
@@ -114,8 +122,14 @@ def main():
         mismatches += bad
         print("%-56s %7d  %s" % (task_file[:56], len(samples), "OK" if not bad else "FAIL (%d)" % bad))
 
-    print("\n%d records compared, %d mismatching" % (total, mismatches))
-    return 1 if mismatches else 0
+    print("%d records compared, %d mismatching" % (total, mismatches))
+    return mismatches
+
+
+def main():
+    failures = check_mode(False) + check_mode(True)
+    print("\n%s" % ("all modes match" if not failures else "%d mismatching" % failures))
+    return 1 if failures else 0
 
 
 if __name__ == "__main__":

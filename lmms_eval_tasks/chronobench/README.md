@@ -126,9 +126,31 @@ error ±0.11). Two known sources of drift:
   with a different resampler than the reference harness's processor path, a mean
   difference of about 1.2/255 per pixel.
 - The task instructions ride at the head of the user turn rather than in a system
-  turn (see below), plus whatever generic system message the backend adds.
+  turn, plus whatever generic system message the backend adds. This one is
+  avoidable — see below.
 
 Report which path produced a number when publishing results.
+
+### Putting the instructions in a real system turn
+
+`CHRONOBENCH_SYSTEM_TURN=1` moves them into a system turn, which makes the
+rendered prompt **byte-identical** to the reference harness:
+
+```bash
+CHRONOBENCH_SYSTEM_TURN=1 python -m lmms_eval --model qwen2_5_vl \
+  --model_args pretrained=Qwen/Qwen2.5-VL-7B-Instruct --tasks chronobench ...
+```
+
+Only use it on a backend that passes a task's messages through untouched —
+`qwen2_5_vl` and `internvl_hf` do. **`qwen3_vl` does not:** it prepends a system
+message of its own, and because Qwen's chat template renders only the first
+system message, ours is then discarded along with the answer-format instruction.
+Nothing warns you; the model simply starts writing paragraphs instead of `B.`
+and the score collapses. Leave the variable unset on that backend until
+[the upstream fix](https://github.com/EvolvingLMMs-Lab/lmms-eval) lands.
+
+Check before trusting it on an untested backend: run with `--log_samples --limit 2`
+and confirm the task instructions appear in the logged prompt.
 
 `doc_to_text` is a flat-text fallback for backends that cannot consume
 interleaved messages; it is further from the reference and not validated.
@@ -142,7 +164,8 @@ raises an error:
   imagery is 4-band NAIP GeoTIFF, where the near-infrared band sits in the alpha
   channel. A backend handed a path loads the file itself and composites that band
   away, changing the picture by a mean of 66/255 across most of its area.
-- **The instructions sit in the user turn, not a system turn.** Some backends
+- **The instructions default to the user turn, not a system turn.** Some backends
   prepend their own system message, and a chat template that keeps only the first
   system message then drops ours — taking the answer-format instruction with it,
   after which the model writes essays instead of `B.` and accuracy collapses.
+  `CHRONOBENCH_SYSTEM_TURN=1` opts back in where the backend allows it.

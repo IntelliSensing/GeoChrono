@@ -129,6 +129,23 @@ def system_prompt_of(doc: Dict[str, Any]) -> str:
 # Prompt construction
 # ============================================================================
 
+# Where the task instructions go. The default keeps them at the head of the user
+# turn, which every backend delivers intact. Backends that pass a task's messages
+# through untouched -- qwen2_5_vl and internvl_hf among them -- can instead carry
+# them in a real system turn, which reproduces the reference harness prompt
+# exactly; opt in with CHRONOBENCH_SYSTEM_TURN=1.
+#
+# Do not make this the default. A backend that prepends its own system message
+# pushes ours into second place, and chat templates that render only the first
+# system message (Qwen's among them) then drop it silently, answer-format
+# instruction included, with no error and a large drop in score.
+SYSTEM_TURN_ENV = "CHRONOBENCH_SYSTEM_TURN"
+
+
+def _use_system_turn() -> bool:
+    return os.environ.get(SYSTEM_TURN_ENV, "").strip().lower() in {"1", "true", "yes", "on"}
+
+
 def _question_of(doc: Dict[str, Any]) -> str:
     # Four of the task files spell this key `prompt` rather than `prompts`.
     return doc.get("prompts") or doc.get("prompt", "")
@@ -179,7 +196,9 @@ def doc_to_messages(doc: Dict[str, Any]) -> List[Dict[str, Any]]:
     - The task instructions go at the head of the user turn instead of into a
       system turn. Some backends prepend a system message of their own, and a
       chat template that keeps only the first system message would silently drop
-      ours, taking the answer-format instruction with it.
+      ours, taking the answer-format instruction with it. Set
+      CHRONOBENCH_SYSTEM_TURN=1 to use a real system turn instead; see
+      `_use_system_turn`.
     """
     content: List[Dict[str, Any]] = []
 
@@ -198,6 +217,12 @@ def doc_to_messages(doc: Dict[str, Any]) -> List[Dict[str, Any]]:
             content.append({"type": "image", "url": _load_image(rel)})
 
     content.append({"type": "text", "text": _trailer(doc)})
+
+    if _use_system_turn():
+        return [
+            {"role": "system", "content": [{"type": "text", "text": system_prompt_of(doc)}]},
+            {"role": "user", "content": content},
+        ]
 
     preamble = [{"type": "text", "text": system_prompt_of(doc) + "\n\n"}]
     return [{"role": "user", "content": preamble + content}]
