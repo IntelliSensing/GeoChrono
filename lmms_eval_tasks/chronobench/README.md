@@ -133,7 +133,7 @@ the micro-averaging used in the paper.
 
 The paper's numbers come from the reference harness in
 [`test/`](https://github.com/IntelliSensing/GeoChrono/tree/main/test). This pack
-is a faithful port, and two of its three layers are exact:
+is a faithful port, and the layers that decide a score are exact:
 
 - **Answer parsing and metrics** are a verbatim port, quirks included, verified
   by replaying 484,736 recorded model outputs through both implementations with
@@ -141,18 +141,22 @@ is a faithful port, and two of its three layers are exact:
 - **Prompt content** carries the same instructions, year labels, frames and
   trailing question in the same order, verified over all 17,689 records.
 
-**Preprocessing is not bit-identical**, so end-to-end scores are equivalent
-rather than equal. Measured on Qwen3-VL-4B-Instruct over four tasks covering all
-three scoring paths and both input layouts, 20 samples each: 78/80 samples
-scored identically, and per-task accuracy landed within ±0.05 (n=20, standard
-error ±0.11). Two known sources of drift:
+**Image preprocessing is bit-identical.** Both paths decode the GeoTIFF to RGB and
+resize to 1024×1024 with LANCZOS, and 1024 is already a whole number of Qwen3-VL
+patch-merge units (16×2), so nothing rescales it afterwards. Verified frame by
+frame against the reference harness on 40 frames spanning both source modes
+(94% of the imagery is 4-band RGBA, the rest RGB), with and without
+`max_pixels`/`min_pixels` pinned: the pixel tensors handed to the model are equal
+in every case.
 
-- `qwen_vl_utils` resizes our decoded 1024×1024 frames to the model's patch grid
-  with a different resampler than the reference harness's processor path, a mean
-  difference of about 1.2/255 per pixel.
-- The task instructions ride at the head of the user turn rather than in a system
-  turn, plus whatever generic system message the backend adds. This one is
-  avoidable — see below.
+**What can differ is where the instructions sit.** Under the default placement
+they lead the user turn instead of occupying a system turn, and the backend adds
+a generic system message of its own — 30 characters more than the reference
+prompt. Measured on Qwen3-VL-4B-Instruct under that default, over four tasks
+covering all three scoring paths and both input layouts, 20 samples each: 78/80
+samples scored identically and per-task accuracy landed within ±0.05 (n=20,
+standard error ±0.11). On a backend where `CHRONOBENCH_SYSTEM_TURN=1` applies,
+the prompt is byte-identical too and this last difference disappears.
 
 Report which path produced a number when publishing results.
 
